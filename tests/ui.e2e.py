@@ -69,7 +69,7 @@ with sync_playwright() as p:
 
     # wallet: admin sets the bKash number, seller asks, admin adds
     ad.get_by_role('link', name='নিয়ম').click(); ad.get_by_label('টাকা নেওয়ার বিকাশ নম্বর').fill('01900000099'); shot(ad, '22-admin-rules', True); ad.get_by_role('button', name='সেভ করুন').click(); expect(ad.get_by_text('নিয়ম সেভ হয়েছে')).to_be_visible()
-    se.reload(); se.get_by_role('link', name='ওয়ালেট').click(); se.get_by_label('কত টাকা').fill('২০০'); se.get_by_label('TrxID').fill('9ab8cd7ef1'); shot(se, '23-wallet', True); se.get_by_role('button', name='অনুরোধ পাঠান').click(); expect(se.get_by_text('দেখা হচ্ছে')).to_be_visible()
+    se.reload(); se.get_by_role('link', name='ওয়ালেট').click(); se.get_by_label('কত টাকা').fill('২০০'); se.get_by_label('TrxID').fill('9ab8cd7e' + N); shot(se, '23-wallet', True); se.get_by_role('button', name='অনুরোধ পাঠান').click(); expect(se.get_by_text('দেখা হচ্ছে')).to_be_visible()
     ad.get_by_role('link', name=re.compile('^টাকা')).click(); ad.get_by_role('button', name='যোগ করুন', exact=True).click(); ad.get_by_role('button', name='মিলেছে, যোগ করুন').click(); expect(ad.get_by_text('টাকা যোগ হয়েছে')).to_be_visible(); expect(se.get_by_text('৳১৯৭').first).to_be_visible(timeout=30000)
     ad.get_by_role('link', name=re.compile('^আজ')).click(); ad.wait_for_timeout(1500); shot(ad, '24-admin-today'); ad.get_by_role('link', name=re.compile('^অর্ডার')).first.click(); ad.get_by_role('button', name='পৌঁছেছে').click(); shot(ad, '25-admin-orders')
     ad.get_by_role('link', name='এলাকা ও ধরন').click(); shot(ad, '26-admin-places'); ad.get_by_role('link', name='রেকর্ড').click(); expect(ad.get_by_text('অনুমোদন').first).to_be_visible(); shot(ad, '27-admin-log')
