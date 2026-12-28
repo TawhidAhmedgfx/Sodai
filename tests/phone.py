@@ -19,8 +19,12 @@ adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS'); adb('
 adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
 pid = wait('app starts', lambda: adb('shell', 'pidof', APP).strip()); time.sleep(15); shot('1-home')
 adb('forward', 'tcp:9222', f'localabstract:webview_devtools_remote_{pid}')
-page = next(t for t in json.load(urllib.request.urlopen('http://localhost:9222/json')) if t['type'] == 'page')
-ws = websocket.create_connection(page['webSocketDebuggerUrl'], suppress_origin=True, timeout=30); seq = 0
+seq = 0; ws = None
+def connect():
+    global ws
+    page = next(t for t in json.load(urllib.request.urlopen('http://localhost:9222/json')) if t['type'] == 'page')
+    ws = websocket.create_connection(page['webSocketDebuggerUrl'], suppress_origin=True, timeout=30)
+connect()
 def js(code):
     """Runs code in the app's web page. Android's web view has no Playwright support, so this talks to it directly."""
     global seq; seq += 1; ws.send(json.dumps({'id': seq, 'method': 'Runtime.evaluate', 'params': {'expression': code, 'awaitPromise': True, 'returnByValue': True}}))
@@ -51,7 +55,7 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss
 wait('service stops when nothing is left', lambda: 'ServiceRecord' not in adb('shell', 'dumpsys', 'activity', 'services', APP), 120)
 adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); m = re.search(r'text="দোকান সাড়া দেয়নি"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
 if m:
-    a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2)); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40); time.sleep(4); shot('5-opened')
+    a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2)); time.sleep(5); connect(); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40); time.sleep(4); shot('5-opened')
 else: print('note: tap not tried, text not found on screen')
 log = adb('logcat', '-d'); open(f'{OUT}/log.txt', 'w').write(log)
 bad = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l]
