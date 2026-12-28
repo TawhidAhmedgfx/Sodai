@@ -1,0 +1,119 @@
+// Full order test against the live database. Makes test accounts (01900000xxx) that must be deleted afterwards.
+// Run: node tests/api.test.mjs TESTADMINCODE
+import { createClient } from '@supabase/supabase-js';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => l.split(/=(.*)/)));
+const mk = () => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: WebSocket } });
+const call = async (c, body) => { const { data, error } = await c.functions.invoke('account', { body }); if (error) throw error; return data; };
+const rpc = async (c, f, a = {}) => { const { data, error } = await c.rpc(f, a); if (error) throw new Error(error.message); return data; };
+const fails = async (name, p, re) => { let m = ''; try { const r = await p; m = r?.error?.message ?? r?.error ?? ''; } catch (e) { m = e.message; } assert.match(String(m), re ?? /./, name + ' should fail, got: ' + m); ok(name); };
+let n = 0; const ok = (t) => console.log('ok', ++n, t);
+const PIN = process.env.TEST_PIN; // any 6 digits, kept out of the repository
+const reg = async (form, pin = PIN) => { const c = mk(); const r = await call(c, { action: 'register', pin, form: { device: 'test-device-' + form.phone, ...form } }); if (r.error) throw new Error(r.error); await c.auth.setSession(r.session); return c; };
+
+const pub = mk();
+const { data: areas } = await pub.from('areas').select(); const { data: cats } = await pub.from('categories').select();
+const A = areas.find((a) => a.name.includes('বনগ্রাম')).id, B = areas[0].id, cat = (x) => cats.find((c) => c.name.includes(x)).id;
+const admin = await reg({ role: 'admin', name: 'Test Admin', phone: '01900000001', admin_code: process.argv[2] }); ok('admin with code');
+await fails('admin code works once', reg({ role: 'admin', name: 'Bad Admin', phone: '01900000009', admin_code: process.argv[2] }), /কোড/);
+const cust = await reg({ role: 'customer', name: 'টেস্ট কাস্টমার', phone: '01900000002', area_id: A, address: 'স্কুলের পাশে', local_name: 'মিলন' });
+const other = await reg({ role: 'customer', name: 'অন্য কাস্টমার', phone: '01900000003', area_id: A, address: 'x y z' });
+const seller = await reg({ role: 'seller', name: 'টেস্ট সেলার', phone: '01900000004', area_id: B, address: 'বাজার রোড', shop_name: 'টেস্ট স্টোর', category_id: cat('মুদি'), nid: '1234567890', bkash: '01900000044', lat: 24.08, lng: 89.63 });
+const rider = await reg({ role: 'rider', name: 'টেস্ট রাইডার', phone: '01900000005', area_id: B, nid: '1234567891', areas: [A, B] });
+const rider2 = await reg({ role: 'rider', name: 'রাইডার দুই', phone: '01900000006', area_id: B, nid: '1234567892', areas: [A] }); ok('five accounts');
+const uid = async (c) => (await c.auth.getUser()).data.user.id;
+const [S, R, R2, C] = await Promise.all([seller, rider, rider2, cust].map(uid));
+await fails('same phone', reg({ role: 'customer', name: 'Again', phone: '01900000002', area_id: A }), /অ্যাকাউন্ট আছে/);
+await fails('easy pin', reg({ role: 'customer', name: 'Again', phone: '01900000007', area_id: A }, '123456'), /সহজ/);
+await fails('wrong pin', call(mk(), { action: 'login', phone: '01900000002', pin: '111222' }), /ঠিক নেই/);
+assert.ok((await call(mk(), { action: 'login', phone: '01900000002', pin: PIN })).session); ok('login');
+
+// Products, before approval
+const add = (o) => seller.from('products').insert({ shop_id: S, category_id: cat('চাল'), unit: '১ কেজি', price: 70, ...o }).select().single();
+const rice = (await add({ name: 'মিনিকেট চাল' })).data; assert.ok(rice);
+const search = async (q) => (await rpc(pub, 'search_products', { q })).map((x) => x.name);
+assert.deepEqual(await search('চাল'), []); ok('pending shop is hidden');
+await fails('pending seller cannot top up', rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'ABC12345' }), /অনুমোদন/);
+for (const u of [S, R, R2]) await rpc(admin, 'admin_set_status', { p_user: u, p_status: 'active' }); ok('approved');
+for (const q of ['চাল', 'chal', 'rice', 'cha', 'মিনি', 'CHAL']) assert.ok((await search(q)).includes('মিনিকেট চাল'), q); ok('search in Bangla, Banglish, English, partial');
+await fails('banned word', add({ name: 'গোল্ড সিগারেট' }), /নিষেধ/);
+const med = (await add({ name: 'নাপা', category_id: cat('ফার্মেসি') })).data; assert.equal(med.status, 'pending'); ok('medicine waits for admin');
+await fails('seller cannot approve product', seller.from('products').update({ status: 'active' }).eq('id', med.id));
+await rpc(admin, 'admin_set_product', { p_id: med.id, p_status: 'active' });
+assert.ok((await search('oshudh')).includes('নাপা')); ok('medicine visible after approval');
+const egg = (await add({ name: 'ডিম', price: 12, category_id: cat('মাংস') })).data;
+
+// Nobody may reach past their own rows
+await fails('customer cannot raise own status', cust.from('profiles').update({ role: 'admin' }).eq('id', C));
+await fails('customer cannot use admin functions', rpc(cust, 'admin_set_status', { p_user: S, p_status: 'banned', p_reason: 'xx' }), /অনুমতি/);
+await fails('customer cannot use service functions', rpc(cust, 'svc_pepper'));
+assert.equal((await cust.from('profiles').select()).data.length, 1); assert.equal((await cust.from('private_info').select()).data.length, 1); assert.equal((await pub.from('profiles').select()).data ?? null, null); ok('others stay private');
+await seller.from('wallets').update({ balance: 9999 }).eq('shop_id', S); assert.equal((await seller.from('wallets').select().single()).data.balance, 0); ok('wallet is safe');
+await cust.from('products').update({ price: 1 }).eq('id', rice.id); assert.equal((await pub.from('products').select().eq('id', rice.id).single()).data.price, 70); ok('price is safe');
+
+// Order
+const items = [{ id: rice.id, qty: 2 }, { id: egg.id, qty: 4 }];
+const place = (c = cust, o = {}) => rpc(c, 'place_order', { p_shop: S, p_items: items, p_area: A, p_address: 'স্কুলের পাশে', ...o });
+await fails('closed shop', place(), /বন্ধ/);
+await seller.from('shops').update({ is_open: true }).eq('id', S);
+await fails('price check', place(cust, { p_expect: 5 }), /দাম/);
+await fails('bad quantity', place(cust, { p_items: [{ id: rice.id, qty: -3 }] }));
+assert.equal(await rpc(pub, 'quote_fare', { p_shop: S, p_area: A, p_lat: 24.1, p_lng: 89.65 }), 50); ok('fare by distance'); // 3.0 km * 1.3 * 10 + 10
+const o = await place(cust, { p_expect: 208 }); ok('order ' + o);
+await fails('stranger cannot see order', rpc(other, 'get_order', { o }), /পাওয়া যায়নি/);
+assert.equal((await rpc(seller, 'get_order', { o })).code, null);
+const code = (await rpc(cust, 'get_order', { o })).code; assert.match(code, /^\d{4}$/); ok('only the customer has the code');
+await fails('ready before accept', rpc(seller, 'mark_ready', { o }));
+await rpc(seller, 'accept_order', { o, p_minutes: 30 }); await rpc(seller, 'mark_ready', { o });
+await fails('customer cannot cancel after packing', rpc(cust, 'cancel_order', { o }), /প্যাকিং/);
+assert.equal(await rpc(seller, 'call_riders', { o }), 0); ok('no rider online');
+await rpc(rider, 'set_online', { p_on: true, p_lat: 24.081, p_lng: 89.631 }); await rpc(rider2, 'set_online', { p_on: true, p_lat: 24.09, p_lng: 89.64 });
+const near = await rpc(seller, 'nearby_riders', { o }); assert.deepEqual(near.map((r) => r.id), [R, R2]); ok('nearest rider first');
+assert.equal(await rpc(seller, 'call_riders', { o }), 2);
+assert.equal((await rpc(rider, 'rider_offers')).length, 1);
+const both = await Promise.allSettled([rpc(rider, 'answer_offer', { o, p_yes: true }), rpc(rider2, 'answer_offer', { o, p_yes: true })]);
+assert.equal(both.filter((x) => x.status === 'fulfilled').length, 1); ok('two riders at once: one gets it');
+const won = both[0].status === 'fulfilled' ? rider : rider2, lost = won === rider ? rider2 : rider;
+await fails('other rider cannot tick', rpc(lost, 'tick_handover', { o }));
+await rpc(seller, 'tick_handover', { o }); assert.equal((await rpc(seller, 'get_order', { o })).status, 'assigned');
+await fails('code before handover', rpc(won, 'complete_delivery', { o, p_code: code }));
+await rpc(won, 'tick_handover', { o }); const g = await rpc(cust, 'get_order', { o }); assert.equal(g.status, 'picked'); assert.ok(g.rider.phone && g.rider.lat); ok('both ticked, customer sees rider');
+assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code === '0000' ? '0001' : '0000' }), false);
+assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code }), true); await rpc(seller, 'confirm_cash', { o });
+assert.equal((await seller.from('wallets').select().single()).data.balance, -3); ok('delivered, commission 3');
+
+// Direct call, refuse, release, return
+const o2 = await place(cust, { p_items: [{ id: rice.id, qty: 5 }] }); await rpc(seller, 'accept_order', { o: o2 }); await rpc(seller, 'mark_ready', { o: o2 });
+await rpc(seller, 'call_riders', { o: o2, p_rider: R2 }); assert.equal((await rpc(rider, 'rider_offers')).length, 0);
+await rpc(rider2, 'answer_offer', { o: o2, p_yes: false }); await rpc(seller, 'call_riders', { o: o2, p_rider: R }); await rpc(rider, 'answer_offer', { o: o2, p_yes: true });
+await rpc(rider, 'release_order', { o: o2, p_reason: 'চাকা পাংচার' }); await rpc(seller, 'call_riders', { o: o2 }); await rpc(rider, 'answer_offer', { o: o2, p_yes: true });
+await rpc(rider, 'tick_handover', { o: o2 }); await rpc(seller, 'tick_handover', { o: o2 }); await rpc(rider, 'return_order', { o: o2, p_reason: 'বাড়িতে কেউ নেই' });
+assert.equal((await seller.from('wallets').select().single()).data.balance, -3); ok('returned order has no commission');
+
+// Wallet
+await rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'test trx 99' }); await fails('same TrxID', rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'TESTTRX99' }), /আগে/);
+const t = (await admin.from('topups').select().eq('status', 'pending')).data[0]; await rpc(admin, 'admin_decide_topup', { p_id: t.id, p_ok: true });
+await fails('top up only once', rpc(admin, 'admin_decide_topup', { p_id: t.id, p_ok: true })); assert.equal((await seller.from('wallets').select().single()).data.balance, 97); ok('wallet top up');
+
+// Background service
+const token = 'x'.repeat(40); await rpc(cust, 'register_device', { p_token: token }); const o3 = await place(); await rpc(seller, 'accept_order', { o: o3 });
+let poll = await rpc(pub, 'device_poll', { p_token: token }); assert.equal(poll.items.length, 1); assert.equal(poll.keep, true); poll = await rpc(pub, 'device_poll', { p_token: token }); assert.equal(poll.items.length, 0); ok('background news once');
+await rpc(cust, 'cancel_order', { o: o3 }); await rpc(cust, 'forget_device', { p_token: token });
+
+// Warnings, ban, new PIN
+for (const w of [1, 2, 3]) assert.equal(await rpc(admin, 'admin_warn', { p_user: S, p_reason: 'দেরি ' + w }), w);
+assert.equal((await seller.from('profiles').select().single()).data.status, 'restricted'); assert.deepEqual(await search('চাল'), []); ok('three warnings restrict');
+await rpc(admin, 'admin_set_status', { p_user: S, p_status: 'active' }); assert.ok((await search('চাল')).length); ok('unlock');
+await rpc(admin, 'admin_set_status', { p_user: S, p_status: 'banned', p_reason: 'নকল পণ্য' });
+await fails('banned login', call(mk(), { action: 'login', phone: '01900000004', pin: PIN }), /ব্যান/);
+await fails('banned NID', reg({ role: 'rider', name: 'New Name', phone: '01900000008', area_id: B, nid: '1234567890', areas: [A] }), /খোলা যাবে না/);
+await fails('banned bKash number', reg({ role: 'customer', name: 'New Name', phone: '01900000044', area_id: B }), /খোলা যাবে না/);
+await fails('banned device', reg({ role: 'customer', name: 'New Name', phone: '01900000008', area_id: B, device: 'test-device-01900000004' }), /খোলা যাবে না/);
+await rpc(admin, 'admin_set_status', { p_user: S, p_status: 'active' }); assert.ok((await call(mk(), { action: 'login', phone: '01900000004', pin: PIN })).session); ok('unban');
+await fails('customer cannot reset PIN', call(cust, { action: 'reset_pin', user_id: S }), /অনুমতি/);
+const np = await call(admin, { action: 'reset_pin', user_id: C }); assert.match(np.pin, /^\d{6}$/); assert.ok((await call(mk(), { action: 'login', phone: '01900000002', pin: np.pin })).session); ok('admin resets PIN');
+for (let i = 0; i < 7; i++) await call(mk(), { action: 'login', phone: '01900000003', pin: '999888' });
+await fails('lock after wrong PINs', call(mk(), { action: 'login', phone: '01900000003', pin: PIN }), /১৫ মিনিট/);
+console.log(JSON.stringify(await rpc(admin, 'admin_stats')));
+console.log('ALL PASSED');

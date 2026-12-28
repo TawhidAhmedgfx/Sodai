@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sodai</string>
+    <string name="title_activity_main">Sodai</string>
+    <string name="package_name">com.tawhidahmed.sodai</string>
+    <string name="custom_url_scheme">com.tawhidahmed.sodai</string>
+</resources>
