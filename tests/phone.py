@@ -47,12 +47,12 @@ click('ঝুড়িতে নিন'); js("location.hash = '#/join/customer'"
 pin = str(random.randint(200000, 899999)); fill('আপনার নাম', 'ফোন টেস্ট'); fill('মোবাইল নম্বর', f'01900000{random.randint(200, 999)}'); fill('পুরো ঠিকানা', 'phone test')
 fill('আপনার এলাকা', js("T.field('আপনার এলাকা').options[1].value")); fill('৬ সংখ্যার PIN বানান', pin); fill('PIN আবার লিখুন', pin); shot('2-form'); click('অ্যাকাউন্ট খুলুন'); has('কী লাগবে আজ?')
 js("location.hash = '#/cart'"); click('অর্ডার করুন'); has('দোকান সাড়া দেওয়ার সময়'); o = js("location.hash.split('/').pop()"); print('order', o)
-wait('service runs', lambda: 'ServiceRecord' in adb('shell', 'dumpsys', 'activity', 'services', APP)); time.sleep(3); shot('3-order')
+wait('service runs', lambda: 'NewsService' in adb('shell', 'dumpsys', 'activity', 'services', APP)); time.sleep(3); shot('3-order')
 adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2); adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
 # Nobody answers, so after 5 minutes the server ends the order and tells the customer
 wait('news reaches the phone, app closed and screen off', lambda: 'দোকান সাড়া দেয়নি' in adb('shell', 'dumpsys', 'notification', '--noredact'), 460)
 adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); time.sleep(2); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('4-news')
-wait('service stops when nothing is left', lambda: 'ServiceRecord' not in adb('shell', 'dumpsys', 'activity', 'services', APP), 120)
+wait('service stops when nothing is left', lambda: 'NewsService' not in adb('shell', 'dumpsys', 'activity', 'services', APP), 120)
 adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); m = re.search(r'text="দোকান সাড়া দেয়নি"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
 if m:
     a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2)); time.sleep(5); connect(); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40); time.sleep(4); shot('5-opened')
