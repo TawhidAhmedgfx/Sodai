@@ -52,7 +52,12 @@ export default function App() {
   useEffect(() => { if (!isApp) return; const h = Bg.addListener('open', (d) => go(d.path)); return () => { h.then((x) => x.remove()); }; }, [go]);
   // Light status bar icons on the blue screens and in the dark theme
   const blue = !ready || me?.role === 'admin' || pathname === '/login' || (pathname === '/' && (!me || me.role === 'customer'));
-  useEffect(() => { if (isApp) SystemBars.setStyle({ style: blue || document.documentElement.classList.contains('dark') ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {}); }, [blue, prefs.theme]);
+  useEffect(() => {
+    if (!isApp) return;
+    // No inset means the page stays below the status bar, and the strip there is always blue
+    const below = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '0') === 0;
+    SystemBars.setStyle({ style: below || blue || document.documentElement.classList.contains('dark') ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+  }, [blue, prefs.theme]);
   useEffect(() => { scrollTo(0, 0); }, [pathname]);
   if (error) return <div className="grid min-h-dvh place-items-center p-6"><Failed error={error} retry={reload} /></div>;
   if (!ready) return <div className="grid min-h-dvh place-items-center bg-[#23279a] text-[#ffc52e]"><div className="text-center"><Logo className="mx-auto size-24" /><Loading /></div></div>;
