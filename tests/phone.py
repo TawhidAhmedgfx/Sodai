@@ -51,7 +51,11 @@ print('RESULT web view', js('navigator.userAgent')); click('মিনিকে�
 js("location.hash = '#/join/customer'"); fill('আপনার নাম', 'ফোন টেস্ট')
 # The keyboard must push the page up, not cover it
 tall = js('innerHeight'); js("T.field('মোবাইল নম্বর').focus()"); r = js("(() => { const b = T.field('মোবাইল নম্বর').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, devicePixelRatio]; })()")
-look = lambda: (adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'), re.search(r'android.webkit.WebView"[^>]*bounds="\[\d+,(\d+)\]', adb('shell', 'cat', '/sdcard/u.xml')))[1]
+def look():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml')
+    hung = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]', x)  # the emulator's own launcher hangs and covers the page
+    if hung and "isn't responding" in x.replace('&apos;', "'"): print('note: closed a message about the launcher', flush=True); tap(int(hung[1]) + 10, int(hung[2]) + 10)
+    return re.search(r'android.webkit.WebView"[^>]*bounds="\[\d+,(\d+)\]', x)
 inset = int(wait('page found on screen', look, 60).group(1)); print('RESULT page starts below the status bar at', inset); assert inset > 0; tap(r[0] * r[2], r[1] * r[2] + inset)
 wait('keyboard makes the page shorter', lambda: js('innerHeight') < tall - 150, 30); shot('2a-keyboard'); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); wait('page is tall again', lambda: js('innerHeight') == tall, 20)
 pin = str(random.randint(200000, 899999)); fill('মোবাইল নম্বর', '01900000299'); click('আপনার গ্রাম বা এলাকা'); js("""(() => { const e = document.querySelector('[role=dialog] input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'bongram'); e.dispatchEvent(new Event('input', { bubbles: true })); })()""")
