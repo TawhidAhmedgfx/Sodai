@@ -50,7 +50,7 @@ export default function App() {
   // A tap on a phone notification opens its order
   useEffect(() => { if (!isApp) return; const h = Bg.addListener('open', (d) => go(d.path)); return () => { h.then((x) => x.remove()); }; }, [go]);
   const opened = useOpening();
-  useEffect(paintBars, [pathname, ready, opened, me?.role, prefs.theme]);
+  useEffect(paintBars, [pathname, ready, error, opened, me?.role, prefs.theme]);
   useEffect(() => { scrollTo(0, 0); }, [pathname]);
   if (error) return <div className="grid min-h-dvh place-items-center p-6"><Failed error={error} retry={reload} /></div>;
   if (!ready || !opened) return <Splash />;
