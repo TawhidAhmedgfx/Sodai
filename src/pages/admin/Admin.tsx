@@ -55,7 +55,7 @@ const Count = ({ n, className }: { n: number; className: string }) => <span clas
 /** The phone's first page works even before the numbers arrive */
 function Home({ s, n, shown }: { s?: Stats; n: (k: string) => number; shown: (typeof menu)[number][] }) {
   const v = (k: string) => (s ? Number(s[k]) : null);
-  return <><UpdateBar />
+  return <><div className="pt-3 empty:hidden"><UpdateBar /></div>
     <Link to="/today" className="card mt-4 grid grid-cols-3 divide-x divide-line py-3 text-center">{([['আজ অর্ডার', v('today_orders'), bn], ['চলছে', v('running'), bn], ['আজ বিক্রি', v('today_sales'), tk]] as const).map(([t, x, f]) => <span key={t}><b className="block text-xl text-brand-ink">{x === null ? '–' : f(x)}</b><span className="text-sm text-muted">{t}</span></span>)}</Link>
     {groups.map(([title, list]) => <section key={title} aria-label={title} className="mt-5"><h2 className="mb-2 text-base text-muted">{title}</h2>
       <div className="grid grid-cols-4 gap-x-2 gap-y-4">{list.map((to) => shown.find((m) => m[0] === (to === '/today' ? '/' : to))).filter((m) => !!m).map(([to, t, Icon, k]) => <Link key={to} to={to === '/' ? '/today' : to} className="flex min-w-0 flex-col items-center gap-1.5 text-center active:opacity-70">
