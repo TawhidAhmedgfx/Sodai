@@ -21,7 +21,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".NewsService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location|specialUse">
+        <!-- Its own process: when Android ends the page (for example while Google updates its services), the news keep coming -->
+        <service android:name=".NewsService" android:process=":news" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Tells a shop about new orders and a rider about delivery calls while they are open for work" />
         </service>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">

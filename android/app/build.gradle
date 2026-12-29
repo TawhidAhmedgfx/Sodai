@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+// One place for the version: "version" and "code" in package.json
+def pkg = new groovy.json.JsonSlurper().parseText(file('../../package.json').getText('UTF-8'))
+
 android {
     namespace = "com.tawhidahmed.sodai"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +10,8 @@ android {
         applicationId "com.tawhidahmed.sodai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "1.4.0"
+        versionCode pkg.code as int
+        versionName pkg.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,6 +20,12 @@ android {
         }
     }
     buildFeatures { buildConfig = true }
+    // The web part comes from dist/: build it for the right app first (tools/build-android.sh)
+    flavorDimensions 'app'
+    productFlavors {
+        user { dimension 'app' }
+        admin { dimension 'app'; applicationId 'com.tawhidahmed.sodai.admin' }
+    }
     buildTypes {
         release {
             minifyEnabled false

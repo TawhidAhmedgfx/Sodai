@@ -25,10 +25,13 @@ import com.getcapacitor.annotation.PermissionCallback;
 public class BackgroundPlugin extends Plugin {
     /** True while the app is on screen: the app itself then shows the news */
     static volatile boolean onScreen = false;
+    private static boolean running = false;
+    private void tell(Intent i) { try { getContext().startService(i); } catch (Exception ignored) { /* the service is not there, so there is nobody to tell */ } }
+    private void screen(boolean on) { onScreen = on; if (running) tell(new Intent(getContext(), NewsService.class).setAction("screen").putExtra("screen", on)); }
 
     @Override public void load() { NewsService.makeChannels(getContext()); open(getActivity().getIntent()); }
-    @Override protected void handleOnResume() { onScreen = true; Speaker.forget(); }
-    @Override protected void handleOnPause() { onScreen = false; }
+    @Override protected void handleOnResume() { screen(true); Speaker.forget(); }
+    @Override protected void handleOnPause() { screen(false); }
     @Override protected void handleOnDestroy() { onScreen = false; }
     @Override protected void handleOnNewIntent(Intent i) { open(i); }
 
@@ -46,18 +49,20 @@ public class BackgroundPlugin extends Plugin {
     public void start(PluginCall call) {
         String url = call.getString("url", ""), key = call.getString("key", ""), token = call.getString("token", "");
         if (!(url.startsWith("https://") || BuildConfig.DEBUG) || token.isEmpty()) { call.reject("bad settings"); return; }
-        getContext().getSharedPreferences("news", Context.MODE_PRIVATE).edit().putString("url", url).putString("key", key).putString("token", token)
-            .putBoolean("location", call.getBoolean("location", false)).putString("text", call.getString("text", "")).putBoolean("voice", call.getBoolean("voice", false)).apply();
+        // The service lives in another process, so everything it needs travels in the intent
+        Intent i = new Intent(getContext(), NewsService.class).setAction("start").putExtra("url", url).putExtra("key", key).putExtra("token", token)
+            .putExtra("location", call.getBoolean("location", false)).putExtra("text", call.getString("text", "")).putExtra("voice", call.getBoolean("voice", false)).putExtra("screen", onScreen);
         try {
-            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), NewsService.class));
+            ContextCompat.startForegroundService(getContext(), i);
+            running = true;
             call.resolve();
         } catch (Exception e) { call.reject("service did not start", e); }
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
-        getContext().getSharedPreferences("news", Context.MODE_PRIVATE).edit().clear().apply();
-        getContext().stopService(new Intent(getContext(), NewsService.class));
+        tell(new Intent(getContext(), NewsService.class).setAction("stop"));
+        running = false;
         call.resolve();
     }
 
@@ -109,5 +114,27 @@ public class BackgroundPlugin extends Plugin {
     @PluginMethod public void getVoice(PluginCall call) {
         try { getActivity().startActivity(new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); call.resolve(); }
         catch (Exception e) { call.reject("no voice settings"); }
+    }
+
+    /** Puts a file into the phone's Downloads folder. Before Android 10 that needs a permission, so there it is shared instead. */
+    @PluginMethod public void saveFile(PluginCall call) {
+        String name = call.getString("name", "sodai").replaceAll("[^A-Za-z0-9._-]", "_"), mime = call.getString("mime", "application/octet-stream");
+        Context c = getContext(); JSObject o = new JSObject();
+        try {
+            byte[] data = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name); v.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
+                Uri u = c.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new java.io.IOException("no place");
+                try (java.io.OutputStream out = c.getContentResolver().openOutputStream(u)) { out.write(data); }
+            } else {
+                java.io.File f = new java.io.File(c.getCacheDir(), name);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(data); }
+                Uri u = androidx.core.content.FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
+                getActivity().startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), name));
+            }
+            o.put("where", "Downloads"); call.resolve(o);
+        } catch (Exception e) { call.reject("file not saved", e); }
     }
 }

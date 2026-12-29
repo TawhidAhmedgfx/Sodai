@@ -18,7 +18,7 @@ def wait(what, f, s=90):
 assert b'127.0.0.1:54321' in b''.join(open(p, 'rb').read() for p in __import__('glob').glob('dist/assets/index-*.js')), 'not a test build'
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')  # the emulator's own launcher sometimes hangs
 print(adb('reverse', 'tcp:54321', 'tcp:54321'))
-print(adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk'))
+print(adb('install', '-r', 'android/app/build/outputs/apk/user/debug/app-user-debug.apk'))
 adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
 pid = wait('app starts', lambda: adb('shell', 'pidof', APP).strip()); time.sleep(15); shot('1-home')
@@ -60,6 +60,8 @@ fill('পুরো ঠিকানা', 'phone test'); fill('৬ সংখ্য
 js("location.hash = '#/cart'"); time.sleep(2); click('অর্ডার করুন'); has('দোকান সাড়া দেওয়ার সময়'); o = js("location.hash.split('/').pop()"); print('order', o)
 wait('service runs', lambda: 'NewsService' in adb('shell', 'dumpsys', 'activity', 'services', APP)); time.sleep(3); shot('3-order')
 adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2); adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
+time.sleep(8); page = adb('shell', 'pidof', APP).strip(); adb('shell', 'run-as', APP, 'kill', '-9', page); time.sleep(3)
+print('RESULT page ended:', not adb('shell', 'pidof', APP).strip(), ', news service alive:', bool(adb('shell', 'pidof', APP + ':news').strip())); assert adb('shell', 'pidof', APP + ':news').strip()
 # Nobody answers, so after 5 minutes the server ends the order and tells the customer
 wait('news reaches the phone, app closed and screen off', lambda: 'দোকান সাড়া দেয়নি' in adb('shell', 'dumpsys', 'notification', '--noredact'), 460)
 adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); time.sleep(2); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('4-news')

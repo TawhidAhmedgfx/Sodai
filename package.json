@@ -1,12 +1,15 @@
 {
   "name": "sodai",
   "private": true,
-  "version": "1.4.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --mode admin",
     "build": "tsc --noEmit && vite build",
-    "test:api": "node tests/api.test.mjs"
+    "build:admin": "tsc --noEmit && vite build --mode admin --outDir dist-admin",
+    "build:web": "tsc --noEmit && vite build --mode web --outDir dist-web",
+    "test:api": "bash tools/test-api.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
@@ -15,6 +18,7 @@
     "@capacitor/geolocation": "^8.2.7",
     "@fontsource-variable/anek-bangla": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
+    "fflate": "^0.8.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
@@ -32,5 +36,6 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
-  }
+  },
+  "code": 6
 }

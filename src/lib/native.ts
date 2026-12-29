@@ -13,6 +13,7 @@ interface Background {
   speak(o: { text: string }): Promise<{ ok: boolean }>;
   canSpeak(): Promise<{ ok: boolean }>;
   hush(): Promise<void>;
+  saveFile(o: { name: string; mime: string; data: string }): Promise<{ where: string }>;
   getVoice(): Promise<void>;
   setBars(o: { top: string; bottom: string; lightTop: boolean; lightBottom: boolean }): Promise<void>;
   addListener(e: 'open', f: (d: { path: string }) => void): Promise<PluginListenerHandle>;

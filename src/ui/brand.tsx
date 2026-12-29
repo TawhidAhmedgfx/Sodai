@@ -32,7 +32,7 @@ export function useOpening() {
 export function HomeBar({ photo, name, sub, children, below }: { photo: string | null | undefined; name: string; sub: ReactNode; children?: ReactNode; below?: ReactNode }) {
   const { me, unread } = useApp();
   return (
-    <header data-bar className="-mx-4 bg-brand px-4 pb-10 text-white safe-t">
+    <header data-bar className={`-mx-4 bg-brand px-4 pb-10 text-white safe-t ${__APP__ === 'web' ? 'lg:rounded-t-[1.75rem]' : ''}`}>
       <div className="flex items-center gap-3 pt-3">
         <Link to="/me" aria-label="আমার পাতা" className="shrink-0"><Photo round src={photo} alt={name} className="size-13 border-2 border-white text-xl" /></Link>
         <div className="min-w-0 flex-1"><b className="block truncate text-[1.3rem] leading-tight">{name}</b><div className="mt-1 flex">{sub}</div></div>

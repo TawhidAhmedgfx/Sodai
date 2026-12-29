@@ -13,3 +13,6 @@ dist-test
 
 supabase/.temp
 supabase/.branches
+dist-*
+desktop/app
+desktop/out

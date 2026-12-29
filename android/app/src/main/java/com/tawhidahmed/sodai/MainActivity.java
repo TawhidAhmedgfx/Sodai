@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -35,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         w.setStatusBarColor(Color.TRANSPARENT);
         w.setNavigationBarColor(Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= 29) { w.setStatusBarContrastEnforced(false); w.setNavigationBarContrastEnforced(false); }
+        strips.top = strips.bottom = ContextCompat.getColor(this, R.color.ic_launcher_background);
         View content = findViewById(android.R.id.content);
         content.setBackground(strips);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, all) -> {

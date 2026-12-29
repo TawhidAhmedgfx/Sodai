@@ -1,0 +1,95 @@
+name: Build and test
+# Builds both APKs (unsigned, the signing key is never in this repository), the Windows admin installer and the website
+on:
+  push:
+    branches: [dev]
+    paths-ignore: ['**.md']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: node tests/geo.test.mjs && node tests/route.test.mjs
+      - run: bash tools/build-android.sh user release
+      - run: bash tools/build-android.sh admin release
+      - run: npm run build:web
+      - run: mkdir out && cp android/app/build/outputs/apk/user/release/*.apk out/Sodai-unsigned.apk && cp android/app/build/outputs/apk/admin/release/*.apk out/Sodai-Admin-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: out }
+      - uses: actions/upload-artifact@v4
+        with: { name: website, path: dist-web }
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit && npx vite build --mode admin --outDir desktop/app --emptyOutDir
+        shell: bash
+      - run: cd desktop && npm install --no-audit --no-fund && npm run dist
+        shell: bash
+      # Installs it the way a person does, opens it, takes a picture, removes it again
+      - run: |
+          Start-Process desktop\out\Sodai-Admin-Setup.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Sodai Admin.exe' | Select-Object -First 1
+          Write-Host "RESULT installed at $($exe.FullName)"
+          $pic = Join-Path (Get-Location) 'desktop\out\windows.png'
+          $p = Start-Process $exe.FullName -ArgumentList "--try=$pic" -PassThru; if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'did not close' }
+          Get-Content "$pic.txt" -Encoding UTF8
+          $text = Get-Content "$pic.txt" -Raw -Encoding UTF8; if ($text -notmatch 'SodaiAdmin/' -or $text -notmatch 'app://sodai') { throw 'the page did not open' }
+          Write-Host "RESULT opened"
+          Start-Process (Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe').FullName -ArgumentList '/S' -Wait; Write-Host "RESULT uninstalled"
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "desktop/out/*.*" }
+
+  phone:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { api: [33, 35] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: out }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # The release builds themselves, signed the same way as the real ones but with a throwaway key
+      - run: |
+          B=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          keytool -genkeypair -keystore t.jks -storepass throwaway -alias t -keyalg RSA -keysize 4096 -validity 30 -dname CN=test
+          for a in Sodai Sodai-Admin; do $B/zipalign -f -p 4 out/$a-unsigned.apk al.apk; $B/apksigner sign --ks t.jks --ks-pass pass:throwaway --min-sdk-version 23 --v1-signing-enabled true --out $a.apk al.apk; done
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, script: 'bash tests/install.sh ${{ matrix.api }}' }
+      # A private server and a test build that talks only to it: nothing here touches the live database
+      - name: Private server
+        if: contains(github.event.head_commit.message, '[phone]')
+        run: |
+          npm ci
+          pip install websocket-client
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          npx --yes supabase start -x studio,imgproxy,vector,logflare,mailpit,supavisor,postgres-meta | grep -iE "started|error" || true
+          bash tools/test-api.sh 1
+          bash tools/build-android.sh user debug test
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: contains(github.event.head_commit.message, '[phone]')
+        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, script: python3 tests/phone.py }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'phone-${{ matrix.api }}', path: phone-out }

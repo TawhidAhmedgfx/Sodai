@@ -8,6 +8,8 @@ import { deviceId, paintBars, type Pos } from '../lib/native';
 import { Field, Go, Head, toast } from '../ui/kit';
 import { Rickshaw } from '../ui/art';
 import { Bag } from '../ui/brand';
+import { useRelease } from '../ui/update';
+import { isAdminApp, isWeb } from '../lib/what';
 import { PinField, PlaceField } from '../ui/place';
 
 type Out = { session: { access_token: string; refresh_token: string } };
@@ -24,7 +26,7 @@ export function Login() {
         <Field label="মোবাইল নম্বর"><Num value={phone} set={setPhone} max={11} autoComplete="tel" placeholder="01XXXXXXXXX" /></Field>
         <Field label="৬ সংখ্যার PIN"><Num value={pin} set={setPin} max={6} type="password" autoComplete="current-password" /></Field>
         <Go busy={busy} className="btn-main w-full" disabled={phone.length !== 11 || pin.length !== 6}>লগইন করুন</Go>
-        <Link to="/join" className="btn btn-line w-full">নতুন অ্যাকাউন্ট খুলুন</Link>
+        <Link to={isWeb ? '/join/customer' : '/join'} className="btn btn-line w-full">নতুন অ্যাকাউন্ট খুলুন</Link>
         <Link to="/" className="block py-2 text-center font-semibold text-brand-ink">আগে বাজার ঘুরে দেখি</Link>
         <p className="text-center text-muted">PIN ভুলে গেলে অ্যাডমিনকে ফোন করুন{settings.support_phone && <>: <a className="font-semibold text-brand-ink" href={'tel:' + settings.support_phone}>{bd(settings.support_phone)}</a></>}</p>
       </form>
@@ -32,13 +34,28 @@ export function Login() {
   );
 }
 
+export function AdminLogin() {
+  const { busy, act } = useAct(), [phone, setPhone] = useState(''), [pin, setPin] = useState('');
+  return <div data-bar className="grid min-h-dvh place-items-center bg-bg p-4"><form className="card w-full max-w-sm space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); act(async () => { const r = await account<Out>({ action: 'login', phone, pin }); await useSession_(r.session); }); }}>
+    <div className="text-center"><span className="mx-auto mb-3 grid size-20 place-items-center rounded-3xl bg-brand"><Bag className="w-12" /></span><h1 className="text-2xl">Sodai অ্যাডমিন</h1></div>
+    <Field label="মোবাইল নম্বর"><Num value={phone} set={setPhone} max={11} autoComplete="tel" placeholder="01XXXXXXXXX" /></Field><Field label="৬ সংখ্যার PIN"><Num value={pin} set={setPin} max={6} type="password" autoComplete="current-password" /></Field>
+    <Go busy={busy} className="btn-main w-full" disabled={phone.length !== 11 || pin.length !== 6}>লগইন করুন</Go><Link to="/join/admin" className="block text-center text-muted">সেটআপ কোড আছে</Link></form></div>;
+}
+/** Every kind of account has its own place. The database checks the role too, this only shows the way. */
+export function WrongApp() {
+  const { me, logout } = useApp(), { act, busy } = useAct(), app = useRelease('main');
+  const text = me!.role === 'admin' ? ['এটা অ্যাডমিনের অ্যাকাউন্ট', 'Sodai Admin অ্যাপ বা কম্পিউটারের অ্যাডমিন প্রোগ্রামে লগইন করুন।'] : isAdminApp ? ['এটা অ্যাডমিনের অ্যাকাউন্ট না', 'কেনাকাটা, দোকান বা রাইডারের কাজের জন্য Sodai অ্যাপ খুলুন।'] : ['দোকান ও রাইডারের কাজ অ্যাপে', 'ওয়েবসাইট শুধু কেনাকাটার জন্য। কাজের জন্য Sodai অ্যাপ লাগবে।'];
+  return <div data-bar className="grid min-h-dvh place-items-center bg-bg p-6 text-center"><div className="max-w-sm"><h1 className="text-2xl">{text[0]}</h1><p className="mb-6 mt-2 text-muted">{text[1]}</p>{isWeb && app && <a href={app.url} className="btn btn-main mb-3 w-full">অ্যাপ নামান</a>}<Go busy={busy} className="btn-line w-full" onClick={() => act(logout)}>লগআউট</Go></div></div>;
+}
+
 const kinds = [
   ['customer', 'আমি কিনতে চাই', 'ঘরে বসে বাজার আনাব', ShoppingBasket], ['seller', 'আমার দোকান আছে', 'পণ্য তুলব, অর্ডার নেব', Store], ['rider', 'আমি রিকশা চালাই', 'বাজার পৌঁছে ভাড়া নেব', Bike],
 ] as const;
 
-export function Join() {
-  const role = useParams().role, go = useNavigate();
-  if (role && ['customer', 'seller', 'rider', 'admin'].includes(role)) return <JoinForm key={role} role={role} />;
+export function Join({ only }: { only?: string }) {
+  const p = useParams();
+  const role = only ?? (isWeb ? 'customer' : p.role), go = useNavigate();
+  if (role && ['customer', 'seller', 'rider', ...(isAdminApp ? ['admin'] : [])].includes(role)) return <JoinForm key={role} role={role} />;
   return (
     <div className="mx-auto min-h-dvh max-w-md px-4 pb-8"><Head title="নতুন অ্যাকাউন্ট" back />
       <Rickshaw className="mx-auto mb-5 w-44 text-ink" />
@@ -52,7 +69,7 @@ export function Join() {
 function JoinForm({ role }: { role: string }) {
   const { cats, me, setPrefs } = useApp(), go = useNavigate(), { busy, act } = useAct();
   // The form already wears the colour of the role that is being chosen
-  useEffect(() => { document.documentElement.dataset.role = role; paintBars(); return () => { document.documentElement.dataset.role = me?.role ?? 'customer'; }; }, [role, me?.role]);
+  useEffect(() => { document.documentElement.dataset.role = role; paintBars(); return () => { document.documentElement.dataset.role = me?.role ?? (isAdminApp ? 'admin' : 'customer'); }; }, [role, me?.role]);
   const [f, setF] = useState<Record<string, string>>({ vehicle: 'রিকশা' }), [far, setFar] = useState<number[]>([]), [pos, setPos] = useState<Pos | null>(null), [more, setMore] = useState(false);
   const set = (k: string) => (v: string) => setF((o) => ({ ...o, [k]: v }));
   const text = (k: string, label: string, hint?: string, max = 80) => <Field label={label} hint={hint}><input className="input" value={f[k] ?? ''} onChange={(e) => set(k)(e.target.value)} maxLength={max} autoComplete={k === 'name' ? 'name' : 'off'} /></Field>;
@@ -84,7 +101,6 @@ function JoinForm({ role }: { role: string }) {
           : <button type="button" className="font-semibold text-brand-ink" onClick={() => setMore(true)}>আরও তথ্য দিন, বাড়ি খুঁজতে সুবিধা হবে</button>)}
         {num('pin', '৬ সংখ্যার PIN বানান', 6, 'কাউকে বলবেন না। অ্যাডমিনও চাইবে না', true)}{num('pin2', 'PIN আবার লিখুন', 6, undefined, true)}
         <Go busy={busy} className="btn-main w-full" disabled={!f.name || f.phone?.length !== 11 || f.pin?.length !== 6 || f.pin2?.length !== 6}>{role === 'seller' || role === 'rider' ? 'আবেদন জমা দিন' : 'অ্যাকাউন্ট খুলুন'}</Go>
-        {role === 'customer' && <Link to="/join/admin" className="block pt-6 text-center text-sm text-muted">অ্যাডমিন সেটআপ</Link>}
       </form>
     </div>
   );

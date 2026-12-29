@@ -48,6 +48,7 @@ export interface OrderFull extends Order {
   shop: { name: string; photo: string | null; address: string | null; area: string; lat: number | null; lng: number | null; phone: string; category_id: number };
   rider: { name: string; photo: string | null; phone: string; vehicle: string; lat?: number | null; lng?: number | null; seen_at?: string | null } | null;
 }
+export interface Release { app: 'main' | 'admin' | 'pc'; code: number; version: string; notes: string; url: string; required: boolean; created_at: string }
 export interface Note { id: number; title: string; body: string; kind: string; order_id: number | null; read: boolean; created_at: string }
 export interface NearRider { id: string; name: string; photo: string | null; vehicle: string; km: number | null }
 /** One row of the rider's live list */

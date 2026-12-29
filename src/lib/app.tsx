@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { App as CapApp } from '@capacitor/app';
 import { sb, rows, rpc } from './api';
 import { forgetDevice, isApp, keepAwake, paintBars } from './native';
+import { isAdminApp, isPc } from './what';
 import { say } from './voice';
 import { toast, closeTop } from '../ui/kit';
 import type { Area, Category, Note, Profile, Rider, Settings, Shop } from './types';
@@ -37,7 +38,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false }; } });
   // The colours follow the account. Until it is loaded they stay as they were last time.
-  const role = mine ? mine.me?.role ?? 'customer' : document.documentElement.dataset.role ?? 'customer';
+  const role = mine ? mine.me?.role ?? (isAdminApp ? 'admin' : 'customer') : document.documentElement.dataset.role ?? 'customer';
   const sound = useRef(true); sound.current = prefs.sound;
   const voice = useRef(false); voice.current = prefs.voice ?? role !== 'customer';
 
@@ -102,6 +103,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           // After the bell, so that both can be heard. Without a Bangla voice the bell alone has to do.
           if (voice.current && top.kind !== 'chat') setTimeout(() => say(`${top.title}। ${['offer', 'queue', 'arrived', 'fare'].includes(top.kind) ? top.body : ''}`), loud ? 1600 : 600);
         }
+        // On the PC the window is often behind other windows
+        if (isPc && !document.hasFocus()) for (const n of fresh.slice(0, 3)) new Notification(n.title, { body: n.body }).onclick = () => { window.focus(); if (n.order_id) location.hash = '#/order/' + n.order_id; };
         refresh();
       }
     };

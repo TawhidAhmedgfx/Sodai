@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronRight, LayoutGrid, MapPin, PackageOpen, ReceiptText, RotateCcw, Search, ShoppingBasket, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, LayoutGrid, MapPin, PackageOpen, ReceiptText, RotateCcw, Search, ShoppingBasket, Smartphone, X } from 'lucide-react';
 import { rows, rpc, sb, say } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { clearCart, fillCart, otherShop, setQty, useCart } from '../lib/cart';
@@ -9,6 +9,8 @@ import type { Pos } from '../lib/native';
 import type { Order, OrderFull, PayKind, Product, Shop } from '../lib/types';
 import { CatIcon } from '../ui/art';
 import { HomeBar, HomeBody } from '../ui/brand';
+import { useRelease } from '../ui/update';
+import { isWeb } from '../lib/what';
 import { payName } from '../ui/pay';
 import { PinField, PlaceField, PlaceSheet } from '../ui/place';
 import { confirm, Empty, Failed, Field, Go, Head, Loading, Photo, Qty, Sheet, toast } from '../ui/kit';
@@ -38,11 +40,11 @@ function ProductCard({ p, showShop = true }: { p: Product; showShop?: boolean })
     </div>
   );
 }
-export const Grid = ({ list, showShop }: { list: Product[]; showShop?: boolean }) => <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{list.map((p) => <ProductCard key={p.id} p={p} showShop={showShop} />)}</div>;
+export const Grid = ({ list, showShop }: { list: Product[]; showShop?: boolean }) => <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{list.map((p) => <ProductCard key={p.id} p={p} showShop={showShop} />)}</div>;
 
 type ShopRow = Shop & { categories: { name: string } | null };
 export function Home() {
-  const { me, settings, cats, areas } = useApp(), [sp, setSp] = useSearchParams(), cart = useCart();
+  const { me, settings, cats, areas } = useApp(), app = useRelease('main'), [sp, setSp] = useSearchParams(), cart = useCart();
   const [q, setQ] = useState(sp.get('q') ?? ''), cat = Number(sp.get('cat')) || null, [term, setTerm] = useState(q), [lim, setLim] = useState(40);
   useEffect(() => { const t = setTimeout(() => { setTerm(q.trim()); setSp((o) => { q.trim() ? o.set('q', q.trim()) : o.delete('q'); return o; }, { replace: true }); }, 300); return () => clearTimeout(t); }, [q]); // eslint-disable-line
   const setCat = (c: number | null) => { setLim(40); setSp((o) => { c ? o.set('cat', String(c)) : o.delete('cat'); return o; }, { replace: true }); };
@@ -68,6 +70,7 @@ export function Home() {
     <h2 className="mb-2 text-lg">{term ? `"${term}" এর ফল` : cat ? cats.find((c) => c.id === cat)?.name : 'পণ্য'}</h2>
     {list.error && !list.data ? <Failed error={list.error} retry={list.reload} /> : !list.data ? <Loading /> : list.data.length ? <><Grid list={list.data} />{list.data.length >= lim && lim < 100 && <button className="btn btn-line mt-4 w-full" onClick={() => setLim(lim + 40)}>আরও দেখুন</button>}</>
       : <Empty icon={<PackageOpen className="size-8" />} title={browsing ? 'এখনো কোনো পণ্য নেই' : 'কিছু পাওয়া যায়নি'}>{browsing ? 'দোকানগুলো পণ্য তুললে এখানে দেখাবে।' : 'অন্য নামে বা ২-৩টি অক্ষর লিখে খুঁজুন।'}</Empty>}
+    {isWeb && <footer className="mt-10 border-t border-line py-6 text-center text-muted">{app && <a className="btn btn-line mb-4" href={app.url}><Smartphone className="size-5" />Android অ্যাপ নামান</a>}<p>দোকান বা রাইডার হতে চাইলে অ্যাপ লাগবে।</p><p className="mt-1">Made by Tawhid Ahmed</p></footer>}
     {cart.items.length > 0 && <CartBar />}
     </HomeBody>
     {move && <PlaceSheet title="আপনার গ্রাম বা এলাকা" value={me?.area_id ? [me.area_id] : []} close={() => setMove(false)} set={([area_id]) => { setMove(false); act(async () => { const { error } = await sb.from('profiles').update({ area_id, lat: null, lng: null }).eq('id', me!.id); if (error) throw new Error(say(error)); }, 'এলাকা বদল হয়েছে'); }} />}
@@ -75,7 +78,7 @@ export function Home() {
 }
 function CartBar() {
   const c = useCart(); const n = c.items.reduce((a, i) => a + i.p.price * i.qty, 0);
-  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+var(--sb))] z-20 mx-auto max-w-xl px-4"><Link to="/cart" data-guide="basket" className="btn btn-main pointer-events-auto w-full justify-between shadow-lg"><span>{bn(c.items.length)}টি পণ্য, {tk(n)}</span><span className="flex items-center">ঝুড়ি দেখুন<ChevronRight /></span></Link></div>;
+  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+var(--sb))] z-20 mx-auto max-w-xl px-4 lg:bottom-4"><Link to="/cart" data-guide="basket" className="btn btn-main pointer-events-auto w-full justify-between shadow-lg"><span>{bn(c.items.length)}টি পণ্য, {tk(n)}</span><span className="flex items-center">ঝুড়ি দেখুন<ChevronRight /></span></Link></div>;
 }
 
 export function ShopPage() {

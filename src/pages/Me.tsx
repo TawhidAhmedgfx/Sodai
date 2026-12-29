@@ -10,6 +10,7 @@ import { PinField, PlaceField } from '../ui/place';
 import { restartGuide } from '../ui/guide';
 import { hasVoice, say as speak } from '../lib/voice';
 import { Bg, isApp } from '../lib/native';
+import { UpdateCheck } from '../ui/update';
 import { PaySetup } from '../ui/pay';
 
 export function News() {
@@ -33,6 +34,7 @@ export function Me({ admin }: { admin?: boolean }) {
       <div className="p-4"><p className="mb-2 font-medium">লেখার সাইজ</p><div className="grid grid-cols-3 gap-2">{([[15, 'ছোট'], [16, 'মাঝারি'], [18, 'বড়']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.size === v} className={`btn btn-sm ${prefs.size === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ size: v })}>{t}</button>)}</div></div>
       <div className="flex items-center justify-between p-4"><span className="font-medium">খবর এলে শব্দ</span><Switch label="খবর এলে শব্দ" on={prefs.sound} set={(sound) => setPrefs({ sound })} /></div>
       {me && me.role !== 'admin' && <VoiceGuide />}
+      <UpdateCheck />
       {settings.support_phone && <a href={'tel:' + settings.support_phone} className="flex items-center gap-3 p-4 font-medium"><Phone className="text-brand-ink" /><span className="flex-1">সাহায্য লাগলে ফোন করুন</span><span className="text-muted">{bd(settings.support_phone)}</span></a>}
     </div>
     {me && <Go busy={busy} className="btn-bad w-full" onClick={async () => { if (await confirm('লগআউট করবেন?', '', 'লগআউট', true)) { await logout(); go('/'); } }}><LogOut className="size-5" />লগআউট</Go>}

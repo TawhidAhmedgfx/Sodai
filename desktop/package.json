@@ -1,0 +1,21 @@
+{
+  "name": "sodai-admin",
+  "productName": "Sodai Admin",
+  "version": "2.0.0",
+  "description": "Sodai admin panel for Windows",
+  "author": "Tawhid Ahmed",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "com.tawhidahmed.sodai.admin",
+    "productName": "Sodai Admin",
+    "copyright": "Made by Tawhid Ahmed",
+    "directories": { "output": "out", "buildResources": "build" },
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "electronLanguages": ["en-US"],
+    "win": { "icon": "build/icon.png", "target": "nsis" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "deleteAppDataOnUninstall": false, "artifactName": "Sodai-Admin-Setup.${ext}" }
+  }
+}

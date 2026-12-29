@@ -1,5 +1,5 @@
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
-import { Bell, Bike, Boxes, ChartNoAxesColumn, ClipboardList, History, Map as MapI, Settings2, Store, Tags, UserRound, UsersRound, Wallet } from 'lucide-react';
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Bell, Bike, Boxes, ChartNoAxesColumn, ClipboardList, History, Map as MapI, PackageCheck, Radar, Settings2, Sheet, Store, Tags, UserRound, UsersRound, Wallet } from 'lucide-react';
 import { rpc } from '../../lib/api';
 import { useApp, useData } from '../../lib/app';
 import { bn, tk } from '../../lib/format';
@@ -11,11 +11,15 @@ import { Users } from './Users';
 import { AdminOrders, Log, Products, Topups } from './Lists';
 import { AppSettings, Categories } from './Setup';
 import { Places } from './Places';
+import { Directory } from './Directory';
+import { LiveMap } from './LiveMap';
+import { Releases } from './Releases';
 
 interface Stats { [k: string]: number | { day: string; orders: number }[]; days: { day: string; orders: number }[] }
-const menu = [['/', 'আজ', ChartNoAxesColumn, ''], ['/orders', 'অর্ডার', ClipboardList, 'late'], ['/sellers', 'সেলার', Store, 'pending_sellers'], ['/riders', 'রাইডার', Bike, 'pending_riders'], ['/customers', 'কাস্টমার', UsersRound, ''], ['/products', 'পণ্য', Boxes, 'pending_products'], ['/topups', 'টাকা', Wallet, 'pending_topups'], ['/places', 'গ্রাম ও বাজার', MapI, ''], ['/categories', 'ধরন', Tags, ''], ['/settings', 'নিয়ম', Settings2, ''], ['/log', 'রেকর্ড', History, ''], ['/news', 'খবর', Bell, 'unread'], ['/me', 'আমি', UserRound, '']] as const;
+const menu = [['/', 'আজ', ChartNoAxesColumn, ''], ['/orders', 'অর্ডার', ClipboardList, 'late'], ['/map', 'লাইভ ম্যাপ', Radar, ''], ['/directory', 'সবার তালিকা', Sheet, ''], ['/sellers', 'সেলার', Store, 'pending_sellers'], ['/riders', 'রাইডার', Bike, 'pending_riders'], ['/customers', 'কাস্টমার', UsersRound, ''], ['/products', 'পণ্য', Boxes, 'pending_products'], ['/topups', 'টাকা', Wallet, 'pending_topups'], ['/places', 'গ্রাম ও বাজার', MapI, ''], ['/categories', 'ধরন', Tags, ''], ['/settings', 'নিয়ম', Settings2, ''], ['/releases', 'অ্যাপের ভার্সন', PackageCheck, ''], ['/log', 'রেকর্ড', History, ''], ['/news', 'খবর', Bell, 'unread'], ['/me', 'আমি', UserRound, '']] as const;
 
 export default function Admin() {
+  const { pathname } = useLocation(), wide = ['/map', '/directory'].includes(pathname);
   const { unread, settings } = useApp(), s = useData(() => rpc<Stats>('admin_stats'), [], 30000);
   const n = (k: string) => (k === 'unread' ? unread : k ? Number(s.data?.[k] ?? 0) : 0);
   return (
@@ -24,11 +28,11 @@ export default function Admin() {
         <div className="flex items-center gap-3 px-4 pt-3 lg:py-5"><span className="grid size-10 place-items-center rounded-xl bg-brand"><Bag className="w-6" /></span><b className="text-lg">Sodai অ্যাডমিন</b></div>
         <div className="no-bar flex gap-1 overflow-x-auto p-2 lg:flex-col lg:px-3">{menu.filter(([to]) => to !== '/topups' || settings.wallet_enabled).map(([to, t, Icon, k]) => <NavLink key={to} to={to} end className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 font-medium ${isActive ? 'bg-brand-btn text-white' : 'text-muted'}`}><Icon className="size-5" />{t}{n(k) > 0 && <span className="ml-auto min-w-6 rounded-full bg-[#c62828] px-1.5 text-center text-sm font-bold text-white">{bn(n(k))}</span>}</NavLink>)}</div>
       </nav>
-      <main className="mx-auto w-full max-w-4xl px-4 pb-16 [&_header]:static"><Routes>
+      <main className={`mx-auto w-full min-w-0 px-4 ${wide ? '' : 'max-w-4xl'} pb-16 [&_header]:static`}><Routes>
         <Route path="/" element={s.data ? <Today s={s.data} /> : s.error ? <Failed error={s.error} retry={s.reload} /> : <Loading />} />
         <Route path="/orders" element={<AdminOrders />} /><Route path="/order/:id" element={<OrderPage />} />
         <Route path="/sellers" element={<Users key="s" role="seller" />} /><Route path="/riders" element={<Users key="r" role="rider" />} /><Route path="/customers" element={<Users key="c" role="customer" />} />
-        <Route path="/products" element={<Products />} /><Route path="/topups" element={<Topups />} /><Route path="/places" element={<Places />} /><Route path="/categories" element={<Categories />} /><Route path="/settings" element={<AppSettings />} /><Route path="/log" element={<Log />} />
+        <Route path="/products" element={<Products />} /><Route path="/topups" element={<Topups />} /><Route path="/places" element={<Places />} /><Route path="/categories" element={<Categories />} /><Route path="/settings" element={<AppSettings />} /><Route path="/map" element={<LiveMap />} /><Route path="/directory" element={<Directory />} /><Route path="/releases" element={<Releases />} /><Route path="/log" element={<Log />} />
         <Route path="/news" element={<News />} /><Route path="/me" element={<Me admin />} /><Route path="*" element={<Navigate to="/" replace />} />
       </Routes></main>
     </div>
