@@ -84,8 +84,8 @@ export function Go({ busy, children, className = 'btn-main', ...p }: { busy?: bo
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return <label className="block"><span className="mb-1 block font-semibold">{label}</span>{children}{hint && <span className="mt-1 block text-[.95rem] text-muted">{hint}</span>}</label>;
 }
-export function Switch({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return <button role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => set(!on)}
+export function Switch({ on, set, label, disabled, guide }: { guide?: string; on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
+  return <button role="switch" data-guide={guide} aria-checked={on} aria-label={label} disabled={disabled} onClick={() => set(!on)}
     className={`relative h-9 w-16 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-[#17a673]' : 'bg-muted/50'}`}>
     <span className={`absolute left-1 top-1 size-7 rounded-full bg-white transition-transform ${on ? 'translate-x-7' : ''}`} /></button>;
 }

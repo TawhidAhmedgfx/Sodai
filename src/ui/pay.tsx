@@ -38,7 +38,7 @@ export function PayCustomer({ o }: { o: OrderFull }) {
   if (!o.pay.length) return null;
   return <div className="card p-4">{p?.status === 'rejected' && <p className="mb-3 rounded-xl bg-bad-soft px-4 py-3 text-bad"><b>টাকা মেলেনি।</b> {p.reason}</p>}
     <div className="flex items-center gap-3"><Banknote className="size-7 shrink-0 text-good" /><p className="flex-1"><b className="block">হাতে পেয়ে নগদ {tk(total(o))}</b><span className="text-muted">কিছু করতে হবে না</span></p></div>
-    <button className="btn btn-line mt-3 w-full" onClick={() => setOpen(true)}><Smartphone className="size-5" />এখনই অনলাইনে দিন</button>
+    <button data-guide="pay" className="btn btn-line mt-3 w-full" onClick={() => setOpen(true)}><Smartphone className="size-5" />এখনই অনলাইনে দিন</button>
     {open && <Sheet title={`${tk(total(o))} দিন`} onClose={() => setOpen(false)}><form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const ok = await act(async () => { if (!(await rpc<boolean>('submit_payment', { o: o.id, p_method: w.kind, p_sender: from, p_trx: trx }))) throw new Error('এই TrxID আগে ব্যবহার হয়েছে। মিলিয়ে আবার লিখুন'); return true; }, 'দোকানকে জানানো হয়েছে'); if (ok) setOpen(false); }}>
       {o.pay.length > 1 && <div className="flex flex-wrap gap-2">{o.pay.map((x) => <button type="button" key={x.kind} aria-pressed={x === w} className={`btn btn-sm ${x === w ? 'btn-on' : 'btn-line'}`} onClick={() => setKind(x.kind)}>{payName[x.kind]}</button>)}</div>}
       <p><b>১.</b> নিজের অ্যাপ থেকে দোকানকে <b>{tk(total(o))}</b> পাঠান।</p><Way w={w} amount={total(o)} />
@@ -58,7 +58,7 @@ export function PaySeller({ o }: { o: OrderFull }) {
   return <section aria-label="টাকা মেলান" className="space-y-3 rounded-2xl bg-warn-soft p-4"><h2 className="text-lg">{tk(p.amount!)} এসেছে কিনা দেখুন</h2>
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-card p-3"><dt className="text-muted">কোথায়</dt><dd className="font-semibold">{payName[p.method!]}</dd><dt className="text-muted">কোন নম্বর থেকে</dt><dd className="font-semibold">{bd(p.sender!)}</dd><dt className="text-muted">TrxID</dt><dd className="select-all text-lg font-bold">{p.trx_id}</dd></dl>
     <p className="text-muted">নিজের {payName[p.method!]} অ্যাপে মিলিয়ে দেখুন, তারপর চাপুন।</p>
-    <div className="grid grid-cols-[1fr_2fr] gap-3"><Go busy={busy} className="btn-bad" onClick={async () => { const w = await askReason('টাকা মেলেনি?', ['এই TrxID এ টাকা আসেনি', 'টাকা কম এসেছে'], 'জানিয়ে দিন', 'কাস্টমার কারণটা দেখতে পাবে।'); if (w) decide(false, w); }}>মেলেনি</Go><Go busy={busy} onClick={async () => { if (await confirm(`${tk(p.amount!)} পেয়েছেন?`, 'এরপর রাইডার আর টাকা নেবে না।', 'পেয়েছি')) decide(true); }}>টাকা পেয়েছি</Go></div></section>;
+    <div className="grid grid-cols-[1fr_2fr] gap-3"><Go busy={busy} className="btn-bad" onClick={async () => { const w = await askReason('টাকা মেলেনি?', ['এই TrxID এ টাকা আসেনি', 'টাকা কম এসেছে'], 'জানিয়ে দিন', 'কাস্টমার কারণটা দেখতে পাবে।'); if (w) decide(false, w); }}>মেলেনি</Go><Go data-guide="pay-ok" busy={busy} onClick={async () => { if (await confirm(`${tk(p.amount!)} পেয়েছেন?`, 'এরপর রাইডার আর টাকা নেবে না।', 'পেয়েছি')) decide(true); }}>টাকা পেয়েছি</Go></div></section>;
 }
 
 /** Rider at the door: the shop's QR and numbers, for a customer without cash */

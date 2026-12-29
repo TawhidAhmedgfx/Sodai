@@ -6,6 +6,7 @@ import { useCart } from './lib/cart';
 import { bn } from './lib/format';
 import { Bg, isApp, paintBars } from './lib/native';
 import { Failed, Loading } from './ui/kit';
+import { Guide } from './ui/guide';
 import { Splash, useOpening } from './ui/brand';
 import { Join, Login } from './pages/Auth';
 import { CartPage, Home, MyOrders, ShopPage } from './pages/Customer';
@@ -30,7 +31,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="mx-auto min-h-dvh max-w-xl px-4 pb-28">
       <UpdateBar />{children}
       {!pathname.includes('/chat/') && <nav data-nav aria-label="মেনু" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card safe-b"><div className="mx-auto flex max-w-xl">
-        {tabs[role].filter(([to]) => to !== '/wallet' || settings.wallet_enabled).map(([to, label, Icon]) => <NavLink key={to} to={to} end className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[.875rem] font-semibold ${isActive ? 'text-brand-ink' : 'text-muted'}`}>
+        {tabs[role].filter(([to]) => to !== '/wallet' || settings.wallet_enabled).map(([to, label, Icon]) => <NavLink key={to} to={to} end data-guide={to === '/products' ? 'products' : undefined} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[.875rem] font-semibold ${isActive ? 'text-brand-ink' : 'text-muted'}`}>
           <Icon className="size-6" strokeWidth={pathname === to ? 2.5 : 2} />{label}
           {n(to) > 0 && <span className="absolute left-1/2 top-1 ml-1.5 min-w-5 rounded-full bg-brand-btn px-1 text-center text-xs font-bold leading-5 text-white">{bn(n(to))}</span>}
         </NavLink>)}
@@ -62,7 +63,7 @@ export default function App() {
     : { '/': <RiderHome />, '/history': <RiderHistory /> };
   if (!me && (pathname === '/login' || pathname.startsWith('/join'))) return <Routes><Route path="/login" element={<Login />} /><Route path="/join" element={<Join />} /><Route path="/join/:role" element={<Join />} /></Routes>;
   return (
-    <Shell><Routes>
+    <Shell><Guide /><Routes>
       {Object.entries(own).map(([p, el]) => <Route key={p} path={p} element={el} />)}
       <Route path="/news" element={me ? <News /> : <Navigate to="/login" replace />} />
       <Route path="/me" element={<Me />} />

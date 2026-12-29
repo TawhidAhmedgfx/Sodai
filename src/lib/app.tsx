@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { App as CapApp } from '@capacitor/app';
 import { sb, rows, rpc } from './api';
 import { forgetDevice, isApp, keepAwake, paintBars } from './native';
+import { say } from './voice';
 import { toast, closeTop } from '../ui/kit';
 import type { Area, Category, Note, Profile, Rider, Settings, Shop } from './types';
 
@@ -9,7 +10,7 @@ interface Ctx {
   ready: boolean; error: string; me: Profile | null; shop: Shop | null; rider: Rider | null; settings: Settings; areas: Area[]; cats: Category[];
   notes: Note[]; unread: number; reload: () => Promise<void>; readAll: () => void; logout: () => Promise<void>; prefs: Prefs; setPrefs: (p: Partial<Prefs>) => void;
 }
-export interface Prefs { theme: 'auto' | 'light' | 'dark'; size: number; sound: boolean }
+export interface Prefs { theme: 'auto' | 'light' | 'dark'; size: number; sound: boolean; /** null: on for shops and riders, off for customers */ voice: boolean | null; guide: boolean }
 const C = createContext<Ctx>(null!);
 export const useApp = () => useContext(C);
 
@@ -34,10 +35,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mine, setMine] = useState<{ me: Profile | null; shop: Shop | null; rider: Rider | null; open: number } | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [error, setError] = useState('');
-  const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true }; } });
+  const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false }; } });
   // The colours follow the account. Until it is loaded they stay as they were last time.
   const role = mine ? mine.me?.role ?? 'customer' : document.documentElement.dataset.role ?? 'customer';
   const sound = useRef(true); sound.current = prefs.sound;
+  const voice = useRef(false); voice.current = prefs.voice ?? role !== 'customer';
 
   useEffect(() => {
     localStorage.setItem('sodai-prefs', JSON.stringify(prefs));
@@ -94,7 +96,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!first && fresh.length) {
         // The open order page shows its own news
         for (const n of fresh.slice(0, 3)) if (!n.order_id || !location.hash.startsWith('#/order/' + n.order_id)) toast(n.title, n.body, n.order_id ? '/order/' + n.order_id : undefined);
-        if (sound.current && document.visibilityState === 'visible') ding(fresh.some((n) => ['new_order', 'offer'].includes(n.kind)) ? 3 : 1);
+        if (document.visibilityState === 'visible') {
+          const loud = fresh.find((n) => ['new_order', 'offer'].includes(n.kind)), top = loud ?? fresh[0];
+          if (sound.current) ding(loud ? 3 : 1);
+          // After the bell, so that both can be heard. Without a Bangla voice the bell alone has to do.
+          if (voice.current && top.kind !== 'chat') setTimeout(() => say(`${top.title}। ${['offer', 'queue', 'arrived', 'fare'].includes(top.kind) ? top.body : ''}`), loud ? 1600 : 600);
+        }
         refresh();
       }
     };
@@ -111,8 +118,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const awake = !!me && me.status !== 'banned' && (!!shop?.is_open || !!rider?.is_online || open > 0);
   useEffect(() => {
     if (mine && me) keepAwake(me.id, awake, me.role === 'rider' && (!!rider?.is_online || open > 0),
-      me.role === 'seller' ? 'দোকান খোলা। নতুন অর্ডার এলে জানাব' : me.role === 'rider' ? 'আপনি অনলাইন। ডাক এলে জানাব' : 'আপনার অর্ডারের খবর জানাব');
-  }, [mine, awake]);
+      me.role === 'seller' ? 'দোকান খোলা। নতুন অর্ডার এলে জানাব' : me.role === 'rider' ? 'আপনি অনলাইন। ডাক এলে জানাব' : 'আপনার অর্ডারের খবর জানাব', prefs.voice ?? me.role !== 'customer');
+  }, [mine, awake, prefs.voice]);
   useEffect(() => {
     if (!isApp) return;
     const h = CapApp.addListener('backButton', ({ canGoBack }) => { if (closeTop()) return; if (canGoBack) history.back(); else CapApp.exitApp(); });

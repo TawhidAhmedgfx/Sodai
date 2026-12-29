@@ -25,7 +25,7 @@ function ProductCard({ p, showShop = true }: { p: Product; showShop?: boolean })
   const cart = useCart(), add = useAdd(), [big, setBig] = useState(false), qty = cart.items.find((i) => i.p.id === p.id)?.qty ?? 0;
   const off = !p.in_stock || !p.shop_open;
   const buy = off ? <span className="chip bg-line/60 text-muted">{p.shop_open ? 'এখন নেই' : 'দোকান বন্ধ'}</span>
-    : qty ? <Qty small qty={qty} set={(n) => add(p, n)} /> : <button className="btn btn-main btn-sm" aria-label={p.name + ' ঝুড়িতে নিন'} onClick={() => add(p, 1)}>নিন</button>;
+    : qty ? <Qty small qty={qty} set={(n) => add(p, n)} /> : <button data-guide="take" className="btn btn-main btn-sm" aria-label={p.name + ' ঝুড়িতে নিন'} onClick={() => add(p, 1)}>নিন</button>;
   return (
     <div className="card flex flex-col p-2.5">
       <button onClick={() => setBig(true)} className={`text-left ${off ? 'opacity-60' : ''}`}><Photo src={p.photo} alt={p.name} className="mb-2 aspect-square w-full" />
@@ -75,7 +75,7 @@ export function Home() {
 }
 function CartBar() {
   const c = useCart(); const n = c.items.reduce((a, i) => a + i.p.price * i.qty, 0);
-  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+var(--sb))] z-20 mx-auto max-w-xl px-4"><Link to="/cart" className="btn btn-main pointer-events-auto w-full justify-between shadow-lg"><span>{bn(c.items.length)}টি পণ্য, {tk(n)}</span><span className="flex items-center">ঝুড়ি দেখুন<ChevronRight /></span></Link></div>;
+  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+var(--sb))] z-20 mx-auto max-w-xl px-4"><Link to="/cart" data-guide="basket" className="btn btn-main pointer-events-auto w-full justify-between shadow-lg"><span>{bn(c.items.length)}টি পণ্য, {tk(n)}</span><span className="flex items-center">ঝুড়ি দেখুন<ChevronRight /></span></Link></div>;
 }
 
 export function ShopPage() {
@@ -113,11 +113,11 @@ export function CartPage() {
       <div className="card mb-5 space-y-4 p-4">
         <PlaceField label="গ্রাম বা এলাকা" value={area ? [area] : []} set={([a]) => { setArea(a); if (a !== me.area_id) setPos(null); }} />
         <Field label="ঠিকানা"><textarea className="input" rows={2} maxLength={300} value={address} onChange={(e) => setAddr(e.target.value)} /></Field>
-        <PinField label="বাড়ির জায়গা" value={pos} set={setPos} near={area} hint="দিলে রাইডার সহজে খুঁজে পাবে, ভাড়াও দূরত্ব ধরে হবে।" />
+        <PinField guide="pin" label="বাড়ির জায়গা" value={pos} set={setPos} near={area} hint="দিলে রাইডার সহজে খুঁজে পাবে, ভাড়াও দূরত্ব ধরে হবে।" />
         <Field label="দোকানকে কিছু বলবেন?"><input className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="যেমন: পাকা দেখে দেবেন" /></Field>
       </div>
       <div className="card mb-4 space-y-1.5 p-4"><Line a="পণ্যের দাম" b={tk(total)} /><Line a="রিকশা ভাড়া" b={fare.data == null ? '...' : tk(fare.data)} />{fare.data != null && isEvening(settings) && <p className="text-muted">সন্ধ্যার বাড়তি {tk(settings.evening_add)} সহ</p>}<div className="border-t border-line pt-2 text-xl"><Line a={<b>মোট</b>} b={<b>{fare.data == null ? '...' : tk(total + fare.data)}</b>} /></div>{fare.data === null && area ? <p className="font-semibold text-bad">এই জায়গার ভাড়া এখনো ঠিক হয়নি। ওপরে "ম্যাপে দেখাই" চেপে বাড়ির জায়গা দেখালে দূরত্ব ধরে ভাড়া হবে।</p> : <p className="text-muted">জিনিস হাতে পেয়ে রাইডারকে নগদ দেবেন।{!!kinds.data?.length && ` চাইলে দোকান অর্ডার নেওয়ার পর ${kinds.data.map((k) => payName[k]).join(', ')} দিয়েও দিতে পারবেন।`}</p>}</div>
-      <Go busy={busy} className="btn-main w-full text-lg" disabled={gone || closed || !settings.app_open || !area || address.trim().length < 3 || fare.data == null} onClick={order}>{closed ? 'দোকান এখন বন্ধ' : 'অর্ডার করুন'}</Go></>}
+      <Go data-guide="order" busy={busy} className="btn-main w-full text-lg" disabled={gone || closed || !settings.app_open || !area || address.trim().length < 3 || fare.data == null} onClick={order}>{closed ? 'দোকান এখন বন্ধ' : 'অর্ডার করুন'}</Go></>}
   </>;
 }
 export const Line = ({ a, b }: { a: React.ReactNode; b: React.ReactNode }) => <div className="flex justify-between gap-4"><span>{a}</span><span className="text-right">{b}</span></div>;

@@ -27,7 +27,7 @@ public class BackgroundPlugin extends Plugin {
     static volatile boolean onScreen = false;
 
     @Override public void load() { NewsService.makeChannels(getContext()); open(getActivity().getIntent()); }
-    @Override protected void handleOnResume() { onScreen = true; }
+    @Override protected void handleOnResume() { onScreen = true; Speaker.forget(); }
     @Override protected void handleOnPause() { onScreen = false; }
     @Override protected void handleOnDestroy() { onScreen = false; }
     @Override protected void handleOnNewIntent(Intent i) { open(i); }
@@ -47,7 +47,7 @@ public class BackgroundPlugin extends Plugin {
         String url = call.getString("url", ""), key = call.getString("key", ""), token = call.getString("token", "");
         if (!(url.startsWith("https://") || BuildConfig.DEBUG) || token.isEmpty()) { call.reject("bad settings"); return; }
         getContext().getSharedPreferences("news", Context.MODE_PRIVATE).edit().putString("url", url).putString("key", key).putString("token", token)
-            .putBoolean("location", call.getBoolean("location", false)).putString("text", call.getString("text", "")).apply();
+            .putBoolean("location", call.getBoolean("location", false)).putString("text", call.getString("text", "")).putBoolean("voice", call.getBoolean("voice", false)).apply();
         try {
             ContextCompat.startForegroundService(getContext(), new Intent(getContext(), NewsService.class));
             call.resolve();
@@ -100,5 +100,14 @@ public class BackgroundPlugin extends Plugin {
             getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).setBars(top, bottom, lightTop, lightBottom));
             call.resolve();
         } catch (IllegalArgumentException e) { call.reject("bad colour"); }
+    }
+
+    private void reply(PluginCall call, boolean ok) { JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o); }
+    @PluginMethod public void canSpeak(PluginCall call) { Speaker.ready(getContext(), (ok) -> reply(call, ok)); }
+    @PluginMethod public void speak(PluginCall call) { Speaker.say(getContext(), call.getString("text", ""), (ok) -> reply(call, ok)); }
+    @PluginMethod public void hush(PluginCall call) { Speaker.hush(); call.resolve(); }
+    @PluginMethod public void getVoice(PluginCall call) {
+        try { getActivity().startActivity(new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); call.resolve(); }
+        catch (Exception e) { call.reject("no voice settings"); }
     }
 }

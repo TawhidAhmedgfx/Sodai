@@ -4,11 +4,16 @@ import { rpc, URL_, KEY } from './api';
 
 /** Our own Android service (android/.../BackgroundPlugin.java): news and rider location with the screen off */
 interface Background {
-  start(o: { url: string; key: string; token: string; location: boolean; text: string }): Promise<void>;
+  start(o: { url: string; key: string; token: string; location: boolean; text: string; voice: boolean }): Promise<void>;
   stop(): Promise<void>;
   info(): Promise<{ deviceId: string; versionCode: number; batteryFree: boolean; notifications: boolean }>;
   askNotifications(): Promise<{ granted: boolean }>;
   askBattery(): Promise<void>;
+  /** ok: false when the phone has no Bangla voice */
+  speak(o: { text: string }): Promise<{ ok: boolean }>;
+  canSpeak(): Promise<{ ok: boolean }>;
+  hush(): Promise<void>;
+  getVoice(): Promise<void>;
   setBars(o: { top: string; bottom: string; lightTop: boolean; lightBottom: boolean }): Promise<void>;
   addListener(e: 'open', f: (d: { path: string }) => void): Promise<PluginListenerHandle>;
 }
@@ -47,16 +52,16 @@ export async function getPos(): Promise<Pos> {
 
 /** One service at a time. It stops itself when the server says there is nothing to wait for. */
 let running = '';
-export async function keepAwake(uid: string, on: boolean, location: boolean, text: string) {
+export async function keepAwake(uid: string, on: boolean, location: boolean, text: string, voice: boolean) {
   if (!isApp) return;
-  const want = on ? uid + location : '';
+  const want = on ? uid + location + voice : '';
   if (want === running) return;
   running = want;
   try {
     if (!on) return await Bg.stop();
     await Bg.askNotifications();
     await rpc('register_device', { p_token: pushToken() });
-    await Bg.start({ url: URL_, key: KEY, token: pushToken(), location, text });
+    await Bg.start({ url: URL_, key: KEY, token: pushToken(), location, text, voice });
   } catch (e) { running = ''; console.error(e); }
 }
 export async function forgetDevice() {

@@ -53,4 +53,6 @@
 @keyframes dot { 0%,60%,100% { opacity:.35; } 30% { opacity:1; } }
 .bag-anim { animation:bag-in .5s cubic-bezier(.2,.8,.3,1) both; } .bag-anim .bag-handle { stroke-dasharray:1; animation:bag-draw .45s .3s ease-out both; } .bag-anim .bag-leaf { animation:bag-leaf .45s .5s cubic-bezier(.3,.9,.4,1) both; }
 .dots i { animation:dot 1.2s infinite; } .dots i:nth-child(2) { animation-delay:.2s; } .dots i:nth-child(3) { animation-delay:.4s; }
+@keyframes g-ring { 0%,100% { box-shadow:0 0 0 4px var(--brand-ink), 0 0 0 4px color-mix(in srgb,var(--brand) 55%,transparent); } 50% { box-shadow:0 0 0 4px var(--brand-ink), 0 0 0 14px transparent; } } .guide-ring { box-shadow:0 0 0 4px var(--brand-ink); animation:g-ring 1.4s infinite; }
+@keyframes g-up { 50% { transform:translateY(9px); } } @keyframes g-down { 50% { transform:translateY(-9px); } } .guide-up { animation:g-up .8s ease-in-out infinite; } .guide-down { animation:g-down .8s ease-in-out infinite; }
 @media (prefers-reduced-motion:reduce) { *,::before,::after { animation:none !important; transition:none !important; } }

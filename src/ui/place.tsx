@@ -33,11 +33,11 @@ export function PlaceSheet({ title, value, set, close, many, only }: { title: st
 }
 
 /** GPS with one tap, or drag the pin / tap the map */
-export function PinField({ label, value, set, hint, near }: { label: string; value: Pos | null; set: (p: Pos | null) => void; hint?: string; near?: number | null }) {
+export function PinField({ label, value, set, hint, near, guide }: { guide?: string; label: string; value: Pos | null; set: (p: Pos | null) => void; hint?: string; near?: number | null }) {
   const [open, setOpen] = useState(false), { act, busy } = useAct();
   return <div><span className="mb-1 block font-semibold">{label}</span>
     {value ? <div className="flex items-center gap-2 rounded-xl bg-good-soft px-3 py-1.5 font-medium text-good"><Check className="size-5 shrink-0" /><span className="flex-1">জায়গা ঠিক করা আছে</span><button type="button" className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => setOpen(true)}>ম্যাপে দেখুন</button></div>
-      : <div className="grid grid-cols-2 gap-2"><Go type="button" busy={busy} className="btn-line px-2" onClick={() => act(async () => set(await getPos()))}><LocateFixed className="size-5 text-brand-ink" />এখানে আছি</Go><button type="button" className="btn btn-line px-2" onClick={() => setOpen(true)}><MapPin className="size-5 text-brand-ink" />ম্যাপে দেখাই</button></div>}
+      : <div data-guide={guide} className="grid grid-cols-2 gap-2"><Go type="button" busy={busy} className="btn-line px-2" onClick={() => act(async () => set(await getPos()))}><LocateFixed className="size-5 text-brand-ink" />এখানে আছি</Go><button type="button" className="btn btn-line px-2" onClick={() => setOpen(true)}><MapPin className="size-5 text-brand-ink" />ম্যাপে দেখাই</button></div>}
     {hint && <span className="mt-1 block text-[.95rem] text-muted">{hint}</span>}
     {open && <PinSheet title={label} value={value} near={near} close={() => setOpen(false)} set={(p) => { set(p); setOpen(false); }} />}</div>;
 }

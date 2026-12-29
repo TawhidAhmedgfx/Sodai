@@ -50,7 +50,7 @@ export function Join() {
 }
 
 function JoinForm({ role }: { role: string }) {
-  const { cats, me } = useApp(), go = useNavigate(), { busy, act } = useAct();
+  const { cats, me, setPrefs } = useApp(), go = useNavigate(), { busy, act } = useAct();
   // The form already wears the colour of the role that is being chosen
   useEffect(() => { document.documentElement.dataset.role = role; paintBars(); return () => { document.documentElement.dataset.role = me?.role ?? 'customer'; }; }, [role, me?.role]);
   const [f, setF] = useState<Record<string, string>>({ vehicle: 'রিকশা' }), [far, setFar] = useState<number[]>([]), [pos, setPos] = useState<Pos | null>(null), [more, setMore] = useState(false);
@@ -62,7 +62,7 @@ function JoinForm({ role }: { role: string }) {
     if (f.pin !== f.pin2) throw new Error('দুই ঘরে PIN এক হয়নি');
     const { pin, pin2: _, ...rest } = f;
     const r = await account<Out>({ action: 'register', pin, form: { ...rest, role, areas: far, device: await deviceId(), ...(pos ?? {}) } });
-    await useSession_(r.session); go('/', { replace: true });
+    await useSession_(r.session); if (role !== 'admin') setPrefs({ guide: true }); go('/', { replace: true });
     toast(role === 'customer' || role === 'admin' ? 'অ্যাকাউন্ট খোলা হয়েছে' : 'আবেদন জমা হয়েছে', role === 'customer' || role === 'admin' ? '' : 'অ্যাডমিন দেখে অনুমোদন দেবে');
   });
   const title = { customer: 'কাস্টমার অ্যাকাউন্ট', seller: 'দোকান খুলুন', rider: 'রাইডার অ্যাকাউন্ট', admin: 'অ্যাডমিন সেটআপ' }[role]!;

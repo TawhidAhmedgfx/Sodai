@@ -24,7 +24,7 @@ export function SellerHome() {
   const wallet = useData(() => rows<{ balance: number }>(sb.from('wallets').select('balance').eq('shop_id', me!.id).single()), [me!.id]);
   const list = d.data ?? [], fresh = list.filter((o) => o.status === 'placed'), run = list.filter((o) => (!o.closed_at && o.status !== 'placed') || (o.status === 'delivered' && !o.cash_settled_at) || (o.refund_due && !o.refunded_at)), done = list.filter((o) => o.closed_at && !run.includes(o));
   const low = settings.wallet_enabled && wallet.data && wallet.data.balance <= settings.wallet_floor;
-  return <><HomeBar photo={shop!.photo ?? me!.photo} name={shop!.name} sub={<><OpenChip on={shop!.is_open} yes="দোকান খোলা" no="দোকান বন্ধ" />{settings.wallet_enabled && wallet.data && <Balance n={wallet.data.balance} />}</>}><Switch label="দোকান খোলা" on={shop!.is_open} disabled={busy || (me!.status !== 'active' && !shop!.is_open)} set={(v) => act(async () => { const { error } = await sb.from('shops').update({ is_open: v }).eq('id', me!.id); if (error) throw new Error(say(error)); }, v ? 'দোকান খোলা হয়েছে' : 'দোকান বন্ধ করা হয়েছে')} /></HomeBar>
+  return <><HomeBar photo={shop!.photo ?? me!.photo} name={shop!.name} sub={<><OpenChip on={shop!.is_open} yes="দোকান খোলা" no="দোকান বন্ধ" />{settings.wallet_enabled && wallet.data && <Balance n={wallet.data.balance} />}</>}><Switch guide={shop!.is_open ? undefined : 'open'} label="দোকান খোলা" on={shop!.is_open} disabled={busy || (me!.status !== 'active' && !shop!.is_open)} set={(v) => act(async () => { const { error } = await sb.from('shops').update({ is_open: v }).eq('id', me!.id); if (error) throw new Error(say(error)); }, v ? 'দোকান খোলা হয়েছে' : 'দোকান বন্ধ করা হয়েছে')} /></HomeBar>
     <HomeBody><Gate />
     {low && <Link to="/wallet" className="mb-4 block rounded-xl bg-bad-soft px-4 py-3 font-semibold text-bad">ওয়ালেটে টাকা নেই, তাই নতুন অর্ডার আসছে না। টাকা যোগ করুন।</Link>}
     {fresh.map((o) => <Fresh key={o.id} o={o} />)}
@@ -41,14 +41,14 @@ function Balance({ n }: { n: number }) {
 }
 function Fresh({ o }: { o: Order }) {
   const left = useLeft(o.accept_by);
-  return <Link to={'/order/' + o.id} className="ring-now mb-4 flex items-center gap-4 rounded-2xl bg-brand-btn p-4 text-white"><div className="min-w-0 flex-1"><b className="block text-xl">নতুন অর্ডার, {tk(o.items_total)}</b><span className="block truncate">{o.customer_name}, {o.area_name}</span></div><b className="text-3xl tabular-nums">{left > 0 ? mmss(left) : bd('0:00')}</b></Link>;
+  return <Link data-guide="new-order" to={'/order/' + o.id} className="ring-now mb-4 flex items-center gap-4 rounded-2xl bg-brand-btn p-4 text-white"><div className="min-w-0 flex-1"><b className="block text-xl">নতুন অর্ডার, {tk(o.items_total)}</b><span className="block truncate">{o.customer_name}, {o.area_name}</span></div><b className="text-3xl tabular-nums">{left > 0 ? mmss(left) : bd('0:00')}</b></Link>;
 }
 
 export function SellerProducts() {
   const { me, shop, cats } = useApp(), [edit, setEdit] = useState<Partial<Product> | null>(null), [q, setQ] = useState(''), { act } = useAct();
   const d = useData(() => rows<Product[]>(sb.from('products').select().eq('shop_id', me!.id).order('id', { ascending: false })), [me!.id]);
   const list = d.data?.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
-  return <><Head title="আমার পণ্য"><button className="btn btn-main btn-sm" onClick={() => setEdit({ category_id: shop!.category_id, unit: '১ কেজি', in_stock: true, keywords: '' })}><Plus className="size-5" />নতুন পণ্য</button></Head>
+  return <><Head title="আমার পণ্য"><button data-guide="new-product" className="btn btn-main btn-sm" onClick={() => setEdit({ category_id: shop!.category_id, unit: '১ কেজি', in_stock: true, keywords: '' })}><Plus className="size-5" />নতুন পণ্য</button></Head>
     {(d.data?.length ?? 0) > 6 && <input type="search" className="input mb-4" placeholder="নিজের পণ্য খুঁজুন" aria-label="নিজের পণ্য খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} />}
     {d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !list ? <Loading /> : !d.data!.length ? <Empty icon={<Package className="size-8" />} title="এখনো পণ্য তোলেননি">ছবি আর দাম দিয়ে প্রথম পণ্যটি যোগ করুন।</Empty>
       : <div className="card divide-y divide-line">{list.map((p) => <div key={p.id} className="flex items-center gap-3 p-3"><Photo src={p.photo} alt={p.name} className="size-16 shrink-0" />

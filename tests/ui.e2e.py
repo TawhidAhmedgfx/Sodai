@@ -1,6 +1,6 @@
 """Walks one real order through the app with four people at once. Only on the private test database, never live.
 Run: bash tools/test-ui.sh"""
-import os, re, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright, expect
 from PIL import Image, ImageDraw
 expect.set_options(timeout=15000)
@@ -10,12 +10,19 @@ for n, c in (('rice', '#e9dfc4'), ('egg', '#d8a06a')):
     im = Image.new('RGB', (1400, 1000), c); d = ImageDraw.Draw(im)
     for i in range(0, 1400, 70): d.ellipse((i, 300 + i % 210, i + 120, 420 + i % 210), fill='#fff8e8', outline='#a98')
     im.save(f'/tmp/{n}.jpg')
+IDS = re.findall(r"\['([a-z-]+)', '", open('src/ui/guide.tsx').read()); assert len(IDS) > 18
+def road(r):
+    a, b = [list(map(float, x.split(','))) for x in r.request.url.split('/driving/')[1].split('?')[0].split(';')]
+    r.fulfill(json={'routes': [{'distance': 2600, 'geometry': {'coordinates': [a, [a[0], (a[1] + b[1]) / 2], [b[0], (a[1] + b[1]) / 2], b]}}]})
 with sync_playwright() as p:
     b = p.chromium.launch(proxy={'server': os.environ['HTTPS_PROXY'], 'bypass': 'localhost,127.0.0.1'} if os.environ.get('HTTPS_PROXY') else None)
     def person(name, lat, lng, w=390, h=844, dark=False):
         c = b.new_context(viewport={'width': w, 'height': h}, geolocation={'latitude': lat, 'longitude': lng}, permissions=['geolocation'], color_scheme='dark' if dark else 'light', device_scale_factor=2 if w < 500 else 1)
+        # The step guide has its own test at the end. The road service is played here, so the test needs no internet for it.
+        if name != 'guide': c.add_init_script("localStorage.setItem('sodai-guide', JSON.stringify(%s))" % json.dumps(IDS))
+        c.route('**/router.project-osrm.org/**', road if name != 'rider' else (lambda r: r.abort()))
         g = c.new_page(); g.set_default_timeout(20000)
-        g.on('console', lambda m: errors.append(f'{name}: {m.text}') if m.type == 'error' else None); g.on('pageerror', lambda e: errors.append(f'{name} PAGE: {e}'))
+        g.on('console', lambda m: errors.append(f'{name}: {m.text}') if m.type == 'error' and not (name == 'rider' and 'ERR_FAILED' in m.text) else None); g.on('pageerror', lambda e: errors.append(f'{name} PAGE: {e}'))
         g.goto(BASE); return g
     def shot(g, n, full=False): g.wait_for_timeout(500); g.screenshot(path=f'shots/{n}.png', full_page=full)
     def fill(g, **k):
@@ -75,7 +82,7 @@ with sync_playwright() as p:
     se.get_by_role('button', name='নিজে একজন বাছুন').click(); expect(se.get_by_role('dialog').get_by_text(RID)).to_be_visible(); se.wait_for_timeout(2500); shot(se, '16-riders'); se.keyboard.press('Escape'); se.get_by_role('button', name='কাছের রাইডার ডাকুন').click()
     expect(ri.get_by_role('button', name='আমি যাব')).to_be_visible(timeout=30000); shot(ri, '17-offer'); ri.get_by_role('button', name='আমি যাব').click(); ri.get_by_role('link', name=re.compile(SHOP)).click(); shot(ri, '18-rider-job', True)
     expect(se.get_by_text('রাইডার ঠিক হয়েছে, আসছে')).to_be_visible(timeout=30000); shot(se, '18b-seller-rider', True); se.get_by_role('button', name='প্যাকিং শেষ, রেডি').click(); ri.get_by_role('button', name='দোকানে পৌঁছেছি').click(); expect(se.get_by_text('রাইডার দোকানে পৌঁছেছে').first).to_be_visible(timeout=30000); shot(se, '18c-arrived', True); se.get_by_role('button', name='রাইডারকে দিয়ে দিয়েছি').click(); se.get_by_role('button', name='দিয়ে দিয়েছি', exact=True).click()
-    expect(cu.get_by_text('জিনিস বুঝে পেয়ে রাইডারকে এই কোড বলুন')).to_be_visible(timeout=30000); expect(cu.get_by_text(RID).first).to_be_visible(); cu.wait_for_timeout(9000); shot(cu, '19-tracking', True)
+    expect(cu.get_by_text('জিনিস বুঝে পেয়ে রাইডারকে এই কোড বলুন')).to_be_visible(timeout=30000); expect(cu.get_by_text(RID).first).to_be_visible(); cu.wait_for_timeout(9000); expect(cu.get_by_text('২.৬ কিমি')).to_be_visible(); assert cu.locator('path.leaflet-interactive, .leaflet-overlay-pane path').count() == 2; shot(cu, '19-tracking', True); expect(ri.get_by_text(re.compile('আনুমানিক'))).to_be_visible(); shot(ri, '19b-rider-road', True)
     code = cu.locator('b.text-5xl').inner_text()
     f = ri.get_by_label('কাস্টমারের ৪ সংখ্যার কোড'); f.fill('0000' if code != '০০০০' else '1111'); ri.get_by_role('button', name=re.compile('পৌঁছে দিয়েছি$')).click(); expect(ri.get_by_text('কোড মেলেনি')).to_be_visible(); f.fill(code); shot(ri, '20-code', True); ri.get_by_role('button', name='দোকানের QR দেখান').click(); shot(ri, '20b-qr'); ri.keyboard.press('Escape'); ri.get_by_role('button', name=re.compile('পৌঁছে দিয়েছি$')).click(); expect(ri.get_by_text(re.compile('দোকানকে ৳.* দিন'))).to_be_visible()
     se.get_by_role('button', name=re.compile('রাইডারের কাছ থেকে')).click(); se.get_by_role('button', name='পেয়েছি', exact=True).click(); expect(se.get_by_text('দোকান টাকা পেয়েছে')).to_be_visible()
@@ -104,5 +111,9 @@ with sync_playwright() as p:
     ri.goto(BASE + '/#/history'); expect(ri.get_by_text('আজকের ভাড়া')).to_be_visible(); shot(ri, '29-rider-money'); cu.goto(BASE + '/#/orders'); shot(cu, '30-orders'); cu.goto(BASE + '/#/me'); cu.get_by_role('button', name='অন্ধকার').click(); shot(cu, '31-me-dark', True); cu.goto(BASE + '/#/'); cu.wait_for_timeout(1500); shot(cu, '32-home-dark'); cu.goto(BASE + '/#/news'); shot(cu, '33-news-dark')
     cu.goto(BASE + '/#/me'); cu.get_by_role('button', name='PIN বদলান').click(); cu.get_by_label('পুরোনো PIN').fill(PIN); cu.get_by_label('নতুন PIN', exact=True).fill(PIN[::-1]); cu.get_by_label('নতুন PIN আবার').fill(PIN[::-1]); cu.get_by_role('dialog').get_by_role('button', name='PIN বদলান').click(); expect(cu.get_by_text('PIN বদল হয়েছে')).to_be_visible()
     cu.get_by_role('button', name='লগআউট').click(); cu.get_by_role('dialog').get_by_role('button', name='লগআউট').click(); expect(cu.get_by_role('link', name='লগইন করুন').first).to_be_visible(timeout=20000); cu.goto(BASE + '/#/login'); shot(cu, '34-login-dark'); cu.get_by_label('মোবাইল নম্বর').fill(T + '2'); cu.get_by_label('৬ সংখ্যার PIN').fill(PIN[::-1]); cu.get_by_role('button', name='লগইন করুন').click(); expect(cu.get_by_text('সালমা খাতুন')).to_be_visible()
-    wide = [n for n, g in (('customer', cu), ('seller', se), ('rider', ri), ('admin', ad)) if g.evaluate('document.documentElement.scrollWidth > innerWidth')]
+    # voice and guide: a new customer is led to the first order
+    gu = person('guide', 24.09, 89.64); gu.goto(BASE + '/#/join/customer'); gu.get_by_label('আপনার নাম').fill('নতুন মানুষ'); gu.get_by_label('মোবাইল নম্বর').fill(T + '7'); pick(gu, 'আপনার গ্রাম বা এলাকা', ('sanila', 'সানিলা')); gu.get_by_label('পুরো ঠিকানা').fill('রাস্তার পাশে'); pins(gu); gu.get_by_role('button', name='অ্যাকাউন্ট খুলুন').click()
+    expect(gu.get_by_text('পণ্য কিনতে এখানে চাপুন')).to_be_visible(); gu.wait_for_timeout(2500); shot(gu, '50-guide'); gu.get_by_role('button', name=re.compile('ঝুড়িতে নিন')).first.click(); expect(gu.get_by_text('এবার এখানে চেপে ঝুড়ি খুলুন')).to_be_visible(); shot(gu, '51-guide-basket'); gu.get_by_role('link', name=re.compile('ঝুড়ি দেখুন')).click(); expect(gu.get_by_text('ম্যাপে বাড়ির জায়গা দেখিয়ে দিন')).to_be_visible(); gu.get_by_role('button', name='পরেরটা').click(); expect(gu.get_by_text('সব ঠিক থাকলে এখানে চেপে')).to_be_visible(); gu.wait_for_timeout(600); shot(gu, '52-guide-order'); gu.get_by_role('button', name='গাইড বন্ধ করুন').click(); expect(gu.get_by_text('সব ঠিক থাকলে')).to_have_count(0)
+    gu.goto(BASE + '/#/me'); gu.get_by_role('switch', name='বাংলায় বলে জানাবে').click(); expect(gu.get_by_text('এই ফোনে বাংলা কণ্ঠ নেই')).to_be_visible(); shot(gu, '53-settings', True); expect(gu.get_by_role('switch', name='ধাপে ধাপে শেখাবে')).to_have_attribute('aria-checked', 'false')
+    wide = [n for n, g in (('customer', cu), ('seller', se), ('rider', ri), ('admin', ad), ('guide', gu)) if g.evaluate('document.documentElement.scrollWidth > innerWidth')]
     print('sideways scroll:', wide); print('console errors:', errors); print('UI PASSED')

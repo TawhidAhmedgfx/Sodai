@@ -149,16 +149,26 @@ public class NewsService extends Service implements LocationListener {
             try (InputStream in = c.getInputStream()) { byte[] b = new byte[4096]; for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n); }
             JSONObject r = new JSONObject(out.toString("UTF-8"));
             JSONArray items = r.getJSONArray("items");
-            for (int i = 0; i < items.length(); i++) tell(items.getJSONObject(i));
+            JSONObject top = null;
+            for (int i = 0; i < items.length(); i++) { JSONObject x = items.getJSONObject(i); tell(x); if (top == null || loud(x)) top = x; }
+            if (top != null && s.getBoolean("voice", false) && !BackgroundPlugin.onScreen && !top.optString("kind").equals("chat")) speak(top);
             idle = r.optBoolean("keep") ? 0 : idle + 1;
             if (idle >= 3) stopSelf();
         } finally { c.disconnect(); }
     }
 
+    private static boolean loud(JSONObject n) { String k = n.optString("kind"); return k.equals("new_order") || k.equals("offer"); }
+    /** After the bell. Same rules as spoken() in src/lib/voice.ts: no order numbers, "20 taka" and not the sign. */
+    private void speak(JSONObject n) {
+        String k = n.optString("kind"), t = n.optString("title") + "। " + (k.equals("offer") || k.equals("queue") || k.equals("arrived") || k.equals("fare") ? n.optString("body") : "");
+        String say = t.replaceAll("#\\S+", "").replaceAll("\\([^)]*\\)", "").replaceAll("৳\\s*([\\d০-৯,]+)", "$1 টাকা").replaceAll("TrxID \\S+", "").replaceAll("\\s+", " ").trim();
+        work.postDelayed(() -> Speaker.say(this, say, (ok) -> { }), loud(n) ? 4000 : 1200);
+    }
+
     private void tell(JSONObject n) {
         if (BackgroundPlugin.onScreen) return;
         String kind = n.optString("kind"), body = n.optString("body");
-        boolean call = kind.equals("new_order") || kind.equals("offer");
+        boolean call = loud(n);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, call ? "call" : "news").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669)
             .setContentTitle(n.optString("title")).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setAutoCancel(true)
             .setContentIntent(tap(n.isNull("order_id") ? 0 : n.optLong("order_id"))).setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(call ? NotificationCompat.CATEGORY_CALL : NotificationCompat.CATEGORY_STATUS)

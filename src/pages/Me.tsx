@@ -7,6 +7,9 @@ import { accText, accTone, bd, bdText, bn, day, digits, phoneOf, roleText } from
 import { confirm, Empty, Field, Go, Head, PickPhoto, Sheet, Switch } from '../ui/kit';
 import { Rickshaw } from '../ui/art';
 import { PinField, PlaceField } from '../ui/place';
+import { restartGuide } from '../ui/guide';
+import { hasVoice, say as speak } from '../lib/voice';
+import { Bg, isApp } from '../lib/native';
 import { PaySetup } from '../ui/pay';
 
 export function News() {
@@ -29,12 +32,22 @@ export function Me({ admin }: { admin?: boolean }) {
       <div className="p-4"><p className="mb-2 font-medium">থিম</p><div className="grid grid-cols-3 gap-2">{([['auto', 'ফোনের মতো'], ['light', 'আলো'], ['dark', 'অন্ধকার']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.theme === v} className={`btn btn-sm ${prefs.theme === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ theme: v })}>{t}</button>)}</div></div>
       <div className="p-4"><p className="mb-2 font-medium">লেখার সাইজ</p><div className="grid grid-cols-3 gap-2">{([[15, 'ছোট'], [16, 'মাঝারি'], [18, 'বড়']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.size === v} className={`btn btn-sm ${prefs.size === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ size: v })}>{t}</button>)}</div></div>
       <div className="flex items-center justify-between p-4"><span className="font-medium">খবর এলে শব্দ</span><Switch label="খবর এলে শব্দ" on={prefs.sound} set={(sound) => setPrefs({ sound })} /></div>
+      {me && me.role !== 'admin' && <VoiceGuide />}
       {settings.support_phone && <a href={'tel:' + settings.support_phone} className="flex items-center gap-3 p-4 font-medium"><Phone className="text-brand-ink" /><span className="flex-1">সাহায্য লাগলে ফোন করুন</span><span className="text-muted">{bd(settings.support_phone)}</span></a>}
     </div>
     {me && <Go busy={busy} className="btn-bad w-full" onClick={async () => { if (await confirm('লগআউট করবেন?', '', 'লগআউট', true)) { await logout(); go('/'); } }}><LogOut className="size-5" />লগআউট</Go>}
     <p className="mt-6 text-center text-muted">Sodai {bd(__VERSION__)}<br />Made by Tawhid Ahmed</p>
     {open === 'profile' && <EditProfile close={() => setOpen('')} />}{open === 'shop' && <EditShop close={() => setOpen('')} />}{open === 'areas' && <EditAreas close={() => setOpen('')} />}{open === 'pay' && <PaySetup close={() => setOpen('')} />}{open === 'pin' && <EditPin close={() => setOpen('')} />}
   </>;
+}
+
+function VoiceGuide() {
+  const { me, prefs, setPrefs } = useApp(), on = prefs.voice ?? me!.role !== 'customer', can = useData(hasVoice, []).data;
+  const text = { customer: 'আপনার অর্ডার রাস্তায় আছে', seller: 'নতুন অর্ডার এসেছে', rider: 'ডেলিভারির ডাক এসেছে', admin: '' }[me!.role];
+  return <><div className="p-4"><div className="flex items-center justify-between gap-3"><span className="font-medium">বাংলায় বলে জানাবে</span><Switch label="বাংলায় বলে জানাবে" on={on} set={(voice) => setPrefs({ voice })} /></div>
+    {on && can === false && <p className="mt-2 rounded-xl bg-warn-soft px-4 py-3">এই ফোনে বাংলা কণ্ঠ নেই, তাই শুধু শব্দ হবে।{isApp && <button className="block min-h-11 font-semibold text-brand-ink" onClick={() => Bg.getVoice()}>বাংলা কণ্ঠ নামান</button>}</p>}
+    {on && can && <button className="mt-1 min-h-11 font-semibold text-brand-ink" onClick={() => speak(text)}>শুনে দেখুন</button>}</div>
+    <div className="p-4"><div className="flex items-center justify-between gap-3"><span className="font-medium">ধাপে ধাপে শেখাবে</span><Switch label="ধাপে ধাপে শেখাবে" on={prefs.guide} set={(guide) => { if (guide) restartGuide(); setPrefs({ guide }); }} /></div><p className="mt-1 text-muted">এরপর কোথায় চাপতে হবে, তীর দিয়ে দেখাবে।</p></div></>;
 }
 
 function EditProfile({ close }: { close: () => void }) {
