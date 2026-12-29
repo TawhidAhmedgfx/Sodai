@@ -61,7 +61,7 @@ export function MapView({ pins, road, className = 'h-64', onPick }: { onPick?: (
       else marks.current.set(p.id, L.marker([p.lat, p.lng], { title: p.label, alt: p.label, opacity: p.dim ? 0.5 : 1, zIndexOffset: p.kind === 'rider' ? 500 : 0, icon: L.divIcon({ className: '', iconSize: [38, 38], html: `<div class="pin" style="width:38px;height:38px;background:${colour[p.kind]}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${pinSvg[p.kind]}</svg></div>` }) }).bindTooltip(p.label, { direction: 'top', offset: [0, -18] }).on('click', () => picked.current?.(p.id)).addTo(m));
     }
     const key = pins.map((p) => p.id).join();
-    if (pins.length && key !== fitted.current) { fitted.current = key; m.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [45, 45], maxZoom: 16 }); }
+    if (pins.length && key !== fitted.current) { fitted.current = key; m.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [45, 45], maxZoom: 16, animate: false }); }
   }, [pins]);
   useEffect(() => {
     if (!map.current) return; line.current?.remove(); line.current = null; if (!road) return;

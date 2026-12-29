@@ -1,7 +1,7 @@
 {
   "name": "sodai-admin",
   "productName": "Sodai Admin",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Sodai admin panel for Windows",
   "author": "Tawhid Ahmed",
   "private": true,
