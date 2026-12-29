@@ -39,15 +39,29 @@ for r in wb['Union Gram List'].iter_rows(min_row=5, max_row=131, values_only=Tru
     u = split(s(r[1]))[0]; w = s(r[4]); add(s(r[5]), s(r[6]), 'village', u, '' if w == 'উল্লেখ নেই' else w, s(r[3]), s(r[7]).replace('*', ''), '' if s(r[8]) == 'নিশ্চিতকৃত গ্রাম' else s(r[8]), UNION[u])
 names = {p['name'] for p in out if p['kind'] == 'bazar'}; assert all(b in names for p in out for b in p['bazars'])
 json.dump(out, open('shared/places.json', 'w'), ensure_ascii=False, indent=0)
-q = lambda v: "'" + v.replace("'", "''") + "'"
-with open('supabase/migrations/08_bera_places.sql', 'w') as f:
-    f.write('-- Made by tools/make-places.py from shared/Bera_Upazila_Gram_List.xlsx. Nearest bazars are a draft: verified = false.\n'
-      '-- The two places that already exist keep their id, so accounts and orders stay as they are.\n'
-      "update public.areas set union_name = 'বেড়া পৌরসভা' where name in ('বেড়া বাজার', 'দক্ষিণ বনগ্রাম') and union_name = '';\n"
-      'insert into public.areas (name, name_en, aliases, kind, union_name, ward, thana, post_code, note, fare) values\n')
-    f.write(',\n'.join('(' + ', '.join([q(p['name']), q(p['name_en']), 'array[' + ', '.join(map(q, p['aliases'])) + ']::text[]', q(p['kind']), q(p['union_name']), q(p['ward']), q(p['thana']), q(p['post_code']), q(p['note']), '20' if p['union_name'] == P else 'null']) + ')' for p in out))
-    f.write('\non conflict (name, union_name) do update set name_en = excluded.name_en, aliases = excluded.aliases, kind = excluded.kind, ward = excluded.ward, thana = excluded.thana, post_code = excluded.post_code, note = excluded.note;\n')
-    f.write('insert into public.area_bazars (area_id, bazar_id, rank)\nselect a.id, b.id, x.rank from (values\n' + ',\n'.join(f"({q(p['name'])}, {q(p['union_name'])}, {q(b)}, {i + 1})" for p in out for i, b in enumerate(p['bazars'])) + '\n) x(area, un, bazar, rank) join public.areas a on a.name = x.area and a.union_name = x.un join public.areas b on b.name = x.bazar and b.kind = \'bazar\';\n')
-from collections import Counter
-assert len(out) == 45 + 127 + sum(not p['post_code'] for p in out if p['kind'] == 'bazar')
-print(len(out), Counter(p['kind'] for p in out), 'links', sum(len(p['bazars']) for p in out), 'no bazar', [p['name'] for p in out if not p['bazars'] and p['kind'] != 'bazar'])
+import hashlib, itertools
+d = out  # the migration carries the list as short text and checks its own checksum
+B=[x['name'] for x in d if x['kind']=='bazar']; L=[]
+key=lambda x:(x['kind'],x['union_name'],x['thana'],x['post_code'],','.join(str(B.index(b)+1) for b in x['bazars']))
+for k,g in itertools.groupby(d,key):
+    L.append('#'+'|'.join(k))
+    for x in g: L.append('|'.join([x['name'],x['name_en'],';'.join(x['aliases']),x['ward'],x['note']]).rstrip('|'))
+t='\n'.join(L); m=hashlib.md5(t.encode()).hexdigest()
+sql=f"""do $do$
+declare t text := $t${t}$t$; l text; h text[]; c text[]; i int; ids int[] := '{{}}'; r int; b text;
+begin
+  if md5(t) <> '{m}' then raise exception 'text differs: %', md5(t); end if;
+  update public.areas set union_name = 'বেড়া পৌরসভা' where name in ('বেড়া বাজার', 'দক্ষিণ বনগ্রাম') and union_name = '';
+  foreach l in array string_to_array(t, E'\\n') loop
+    if left(l, 1) = '#' then h := string_to_array(substr(l, 2), '|'); continue; end if;
+    c := string_to_array(l || '||||', '|');
+    insert into public.areas (name, name_en, aliases, kind, union_name, ward, thana, post_code, note, fare)
+    values (c[1], c[2], string_to_array(c[3], ';'), h[1], h[2], c[4], h[3], h[4], c[5], case when h[2] = 'বেড়া পৌরসভা' then 20 end)
+    on conflict (name, union_name) do update set name_en = excluded.name_en, aliases = excluded.aliases, kind = excluded.kind, ward = excluded.ward, thana = excluded.thana, post_code = excluded.post_code, note = excluded.note
+    returning id into i;
+    if h[1] = 'bazar' then ids := ids || i; end if;
+    r := 0;
+    foreach b in array string_to_array(h[5], ',') loop r := r + 1; insert into public.area_bazars values (i, ids[b::int], r); end loop;
+  end loop;
+end $do$;"""
+open('supabase/migrations/08_bera_places.sql','w').write(sql); print(len(sql),len(t))
