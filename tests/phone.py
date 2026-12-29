@@ -77,7 +77,12 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss
 wait('service stops when nothing is left', lambda: 'NewsService' not in adb('shell', 'dumpsys', 'activity', 'services', APP), 120)
 adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); m = re.search(r'text="দোকান সাড়া দেয়নি"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
 if m:
-    a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2)); time.sleep(5); connect(); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40); time.sleep(4); shot('5-opened')
+    a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0] + a[2]) // 2), str((a[1] + a[3]) // 2)); wait('app is open again', page, 40)
+    def again():
+        try: adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + page()); connect(); return True
+        except Exception: return False  # the page is still starting
+    wait('page answers', again, 60); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40)
+    time.sleep(4); shot('5-opened')
 else: print('note: tap not tried, text not found on screen')
 log = adb('logcat', '-d'); open(f'{OUT}/log.txt', 'w').write(log)
 bad = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l]
