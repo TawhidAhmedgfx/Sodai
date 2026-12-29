@@ -1,6 +1,7 @@
 package com.tawhidahmed.sodai;
 
 import android.Manifest;
+import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -31,6 +32,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -80,19 +82,18 @@ public class NewsService extends Service implements LocationListener {
         work = new Handler(thread.getLooper());
     }
 
-    /** True while the app is on screen: the app itself then shows the news */
-    private volatile boolean onScreen = false;
+    /** True while the app is on screen: the app itself then shows the news. Android is asked each time, because a page that was killed cannot say goodbye. */
+    private boolean onScreen() {
+        List<ActivityManager.RunningAppProcessInfo> all = ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getRunningAppProcesses();
+        if (all != null) for (ActivityManager.RunningAppProcessInfo p : all)
+            if (p.processName.equals(getPackageName())) return p.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+        return false;
+    }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? "again" : String.valueOf(intent.getAction()); // no intent: Android brings the service back
-        if (action.equals("screen")) {
-            onScreen = intent.getBooleanExtra("screen", false);
-            if (!saved().contains("token")) { stopSelf(); return START_NOT_STICKY; }
-            return START_STICKY;
-        }
         if (action.equals("stop")) { saved().edit().clear().commit(); stopSelf(); return START_NOT_STICKY; }
         if (action.equals("start")) {
-            onScreen = intent.getBooleanExtra("screen", false);
             SharedPreferences.Editor e = saved().edit();
             for (String k : new String[] { "url", "key", "token", "text" }) e.putString(k, intent.getStringExtra(k));
             for (String k : new String[] { "location", "voice" }) e.putBoolean(k, intent.getBooleanExtra(k, false));
@@ -168,7 +169,7 @@ public class NewsService extends Service implements LocationListener {
             JSONArray items = r.getJSONArray("items");
             JSONObject top = null;
             for (int i = 0; i < items.length(); i++) { JSONObject x = items.getJSONObject(i); tell(x); if (top == null || loud(x)) top = x; }
-            if (top != null && s.getBoolean("voice", false) && !onScreen && !top.optString("kind").equals("chat")) speak(top);
+            if (top != null && s.getBoolean("voice", false) && !onScreen() && !top.optString("kind").equals("chat")) speak(top);
             idle = r.optBoolean("keep") ? 0 : idle + 1;
             if (idle >= 3) stopSelf();
         } finally { c.disconnect(); }
@@ -183,7 +184,7 @@ public class NewsService extends Service implements LocationListener {
     }
 
     private void tell(JSONObject n) {
-        if (onScreen) return;
+        if (onScreen()) return;
         String kind = n.optString("kind"), body = n.optString("body");
         boolean call = loud(n);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, call ? "call" : "news").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669)

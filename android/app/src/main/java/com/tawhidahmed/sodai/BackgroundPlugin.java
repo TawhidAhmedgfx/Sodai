@@ -25,13 +25,11 @@ import com.getcapacitor.annotation.PermissionCallback;
 public class BackgroundPlugin extends Plugin {
     /** True while the app is on screen: the app itself then shows the news */
     static volatile boolean onScreen = false;
-    private static boolean running = false;
     private void tell(Intent i) { try { getContext().startService(i); } catch (Exception ignored) { /* the service is not there, so there is nobody to tell */ } }
-    private void screen(boolean on) { onScreen = on; if (running) tell(new Intent(getContext(), NewsService.class).setAction("screen").putExtra("screen", on)); }
 
     @Override public void load() { NewsService.makeChannels(getContext()); open(getActivity().getIntent()); }
-    @Override protected void handleOnResume() { screen(true); Speaker.forget(); }
-    @Override protected void handleOnPause() { screen(false); }
+    @Override protected void handleOnResume() { onScreen = true; Speaker.forget(); }
+    @Override protected void handleOnPause() { onScreen = false; }
     @Override protected void handleOnDestroy() { onScreen = false; }
     @Override protected void handleOnNewIntent(Intent i) { open(i); }
 
@@ -51,18 +49,17 @@ public class BackgroundPlugin extends Plugin {
         if (!(url.startsWith("https://") || BuildConfig.DEBUG) || token.isEmpty()) { call.reject("bad settings"); return; }
         // The service lives in another process, so everything it needs travels in the intent
         Intent i = new Intent(getContext(), NewsService.class).setAction("start").putExtra("url", url).putExtra("key", key).putExtra("token", token)
-            .putExtra("location", call.getBoolean("location", false)).putExtra("text", call.getString("text", "")).putExtra("voice", call.getBoolean("voice", false)).putExtra("screen", onScreen);
+            .putExtra("location", call.getBoolean("location", false)).putExtra("text", call.getString("text", "")).putExtra("voice", call.getBoolean("voice", false));
         try {
             ContextCompat.startForegroundService(getContext(), i);
-            running = true;
             call.resolve();
         } catch (Exception e) { call.reject("service did not start", e); }
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
-        tell(new Intent(getContext(), NewsService.class).setAction("stop"));
-        running = false;
+        // In the background the service ends by itself, once the last news is on the phone. Stopping it here would lose that news.
+        if (onScreen) tell(new Intent(getContext(), NewsService.class).setAction("stop"));
         call.resolve();
     }
 

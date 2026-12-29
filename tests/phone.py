@@ -60,10 +60,15 @@ fill('পুরো ঠিকানা', 'phone test'); fill('৬ সংখ্য
 js("location.hash = '#/cart'"); time.sleep(2); click('অর্ডার করুন'); has('দোকান সাড়া দেওয়ার সময়'); o = js("location.hash.split('/').pop()"); print('order', o)
 wait('service runs', lambda: 'NewsService' in adb('shell', 'dumpsys', 'activity', 'services', APP)); time.sleep(3); shot('3-order')
 adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2); adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
-time.sleep(8); page = adb('shell', 'pidof', APP).strip(); adb('shell', 'run-as', APP, 'kill', '-9', page); time.sleep(3)
-print('RESULT page ended:', not adb('shell', 'pidof', APP).strip(), ', news service alive:', bool(adb('shell', 'pidof', APP + ':news').strip())); assert adb('shell', 'pidof', APP + ':news').strip()
+# Two ways to be in the background: Android 13 keeps the page alive, on Android 15 the page is killed. The news must come in both.
+time.sleep(8); page = lambda: adb('shell', 'pidof', APP).strip()
+if adb('shell', 'getprop', 'ro.build.version.sdk').strip() != '33': wait('page is killed', lambda: (adb('shell', 'run-as', APP, 'kill', '-9', page()), time.sleep(2), not page())[2], 40)
+wait('news service is alive', lambda: adb('shell', 'pidof', APP + ':news').strip(), 40); print('RESULT page alive:', bool(page()), flush=True)
+def news():
+    adb('reverse', 'tcp:54321', 'tcp:54321')  # adb sometimes reconnects and drops the way to the private server
+    return 'দোকান সাড়া দেয়নি' in adb('shell', 'dumpsys', 'notification', '--noredact')
 # Nobody answers, so after 5 minutes the server ends the order and tells the customer
-wait('news reaches the phone, app closed and screen off', lambda: 'দোকান সাড়া দেয়নি' in adb('shell', 'dumpsys', 'notification', '--noredact'), 460)
+wait('news reaches the phone, app closed and screen off', news, 460)
 adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP'); adb('shell', 'wm', 'dismiss-keyguard'); time.sleep(2); adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('4-news')
 wait('service stops when nothing is left', lambda: 'NewsService' not in adb('shell', 'dumpsys', 'activity', 'services', APP), 120)
 adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); m = re.search(r'text="দোকান সাড়া দেয়নি"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
