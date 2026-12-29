@@ -6,9 +6,10 @@ import { useAct, useApp, useData } from '../lib/app';
 import { clearCart, fillCart, otherShop, setQty, useCart } from '../lib/cart';
 import { bd, bn, day, isEvening, statusText, tk, tone } from '../lib/format';
 import type { Pos } from '../lib/native';
-import type { Order, OrderFull, Product, Shop } from '../lib/types';
+import type { Order, OrderFull, PayKind, Product, Shop } from '../lib/types';
 import { CatIcon } from '../ui/art';
 import { HomeBar, HomeBody } from '../ui/brand';
+import { payName } from '../ui/pay';
 import { PinField, PlaceField, PlaceSheet } from '../ui/place';
 import { confirm, Empty, Failed, Field, Go, Head, Loading, Photo, Qty, Sheet, toast } from '../ui/kit';
 
@@ -97,6 +98,7 @@ export function CartPage() {
   const live = useData(async () => cart.shop ? rpc<Product[]>('search_products', { shop: cart.shop, lim: 100 }) : [], [cart.shop]);
   useEffect(() => { for (const i of cart.items) { const p = live.data?.find((x) => x.id === i.p.id); if (p && (p.price !== i.p.price || p.in_stock !== i.p.in_stock || p.shop_open !== i.p.shop_open)) { if (p.price !== i.p.price) toast(`${p.name} এর দাম এখন ${tk(p.price)}`); setQty(p, i.qty); } } }, [live.data]); // eslint-disable-line
   const fare = useData(async () => cart.shop && area ? rpc<number | null>('quote_fare', { p_shop: cart.shop, p_area: area, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null }) : null, [cart.shop, area, pos]);
+  const kinds = useData(async () => cart.shop ? rpc<PayKind[]>('shop_pay_kinds', { p_shop: cart.shop }) : [], [cart.shop]);
   if (!cart.items.length) return <><Head title="ঝুড়ি" /><Empty icon={<ShoppingBasket className="size-8" />} title="ঝুড়ি খালি"><Link to="/" className="btn btn-main mt-4">বাজার করুন</Link></Empty></>;
   const total = cart.items.reduce((a, i) => a + i.p.price * i.qty, 0), gone = cart.items.some((i) => !i.p.in_stock), closed = cart.items.some((i) => i.p.shop_open === false);
   const order = () => act(async () => {
@@ -114,7 +116,7 @@ export function CartPage() {
         <PinField label="বাড়ির জায়গা" value={pos} set={setPos} near={area} hint="দিলে রাইডার সহজে খুঁজে পাবে, ভাড়াও দূরত্ব ধরে হবে।" />
         <Field label="দোকানকে কিছু বলবেন?"><input className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="যেমন: পাকা দেখে দেবেন" /></Field>
       </div>
-      <div className="card mb-4 space-y-1.5 p-4"><Line a="পণ্যের দাম" b={tk(total)} /><Line a="রিকশা ভাড়া" b={fare.data == null ? '...' : tk(fare.data)} />{fare.data != null && isEvening(settings) && <p className="text-muted">সন্ধ্যার বাড়তি {tk(settings.evening_add)} সহ</p>}<div className="border-t border-line pt-2 text-xl"><Line a={<b>মোট</b>} b={<b>{fare.data == null ? '...' : tk(total + fare.data)}</b>} /></div>{fare.data === null && area ? <p className="font-semibold text-bad">এই জায়গার ভাড়া এখনো ঠিক হয়নি। ওপরে "ম্যাপে দেখাই" চেপে বাড়ির জায়গা দেখালে দূরত্ব ধরে ভাড়া হবে।</p> : <p className="text-muted">জিনিস হাতে পেয়ে রাইডারকে নগদ দেবেন।</p>}</div>
+      <div className="card mb-4 space-y-1.5 p-4"><Line a="পণ্যের দাম" b={tk(total)} /><Line a="রিকশা ভাড়া" b={fare.data == null ? '...' : tk(fare.data)} />{fare.data != null && isEvening(settings) && <p className="text-muted">সন্ধ্যার বাড়তি {tk(settings.evening_add)} সহ</p>}<div className="border-t border-line pt-2 text-xl"><Line a={<b>মোট</b>} b={<b>{fare.data == null ? '...' : tk(total + fare.data)}</b>} /></div>{fare.data === null && area ? <p className="font-semibold text-bad">এই জায়গার ভাড়া এখনো ঠিক হয়নি। ওপরে "ম্যাপে দেখাই" চেপে বাড়ির জায়গা দেখালে দূরত্ব ধরে ভাড়া হবে।</p> : <p className="text-muted">জিনিস হাতে পেয়ে রাইডারকে নগদ দেবেন।{!!kinds.data?.length && ` চাইলে দোকান অর্ডার নেওয়ার পর ${kinds.data.map((k) => payName[k]).join(', ')} দিয়েও দিতে পারবেন।`}</p>}</div>
       <Go busy={busy} className="btn-main w-full text-lg" disabled={gone || closed || !settings.app_open || !area || address.trim().length < 3 || fare.data == null} onClick={order}>{closed ? 'দোকান এখন বন্ধ' : 'অর্ডার করুন'}</Go></>}
   </>;
 }

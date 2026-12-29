@@ -90,9 +90,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const fresh = (data as Note[]).filter((n) => n.id > last.current && !n.read), first = last.current === 0;
       setNotes(data as Note[]);
       if (data[0]) last.current = data[0].id; else last.current ||= -1;
+      if (fresh.some((n) => n.kind === 'chat')) rpc('got_messages').catch(() => {});
       if (!first && fresh.length) {
         // The open order page shows its own news
-        for (const n of fresh.slice(0, 3)) if (!n.order_id || location.hash !== '#/order/' + n.order_id) toast(n.title, n.body, n.order_id ? '/order/' + n.order_id : undefined);
+        for (const n of fresh.slice(0, 3)) if (!n.order_id || !location.hash.startsWith('#/order/' + n.order_id)) toast(n.title, n.body, n.order_id ? '/order/' + n.order_id : undefined);
         if (sound.current && document.visibilityState === 'visible') ding(fresh.some((n) => ['new_order', 'offer'].includes(n.kind)) ? 3 : 1);
         refresh();
       }

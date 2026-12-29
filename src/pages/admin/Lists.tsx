@@ -40,7 +40,7 @@ export function Topups() {
 }
 
 export interface LogRow { id: number; action: string; reason: string | null; created_at: string; profiles?: { name: string } | null }
-const acts: Record<string, string> = { approve: 'অনুমোদন', unlock: 'আনলক', restricted: 'সাময়িক বন্ধ', banned: 'ব্যান', warn: 'সতর্কতা', product_ok: 'পণ্য চালু', product_ban: 'পণ্য বন্ধ', topup_ok: 'টাকা যোগ', topup_no: 'টাকা বাতিল', wallet: 'ওয়ালেট বদল', reset_pin: 'নতুন PIN', edit: 'তথ্য বদল', cancel_order: 'অর্ডার বাতিল', finish_order: 'অর্ডার শেষ', place: 'গ্রাম বা বাজার বদল', place_merge: 'দুই জায়গা এক' };
+const acts: Record<string, string> = { approve: 'অনুমোদন', unlock: 'আনলক', restricted: 'সাময়িক বন্ধ', banned: 'ব্যান', warn: 'সতর্কতা', product_ok: 'পণ্য চালু', product_ban: 'পণ্য বন্ধ', topup_ok: 'টাকা যোগ', topup_no: 'টাকা বাতিল', wallet: 'ওয়ালেট বদল', reset_pin: 'নতুন PIN', edit: 'তথ্য বদল', cancel_order: 'অর্ডার বাতিল', finish_order: 'অর্ডার শেষ', place: 'গ্রাম বা বাজার বদল', place_merge: 'দুই জায়গা এক', pay_ok: 'পেমেন্ট মিলেছে', pay_no: 'পেমেন্ট মেলেনি' };
 export const actText = (a: string) => { const [k, n] = a.split(' '); return (acts[k] ?? k) + (n ? ' ' + bd(n) : ''); };
 export function Log() {
   const d = useData(() => rows<LogRow[]>(sb.from('moderation_log').select('*, profiles!moderation_log_user_id_fkey(name)').order('id', { ascending: false }).limit(200)), []);

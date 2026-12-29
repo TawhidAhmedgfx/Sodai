@@ -1,6 +1,7 @@
 #!/bin/bash
 # Installs the signed release build the way a person's phone does, and opens it
 set -e
+adb shell settings put global hide_error_dialogs 1 # the emulator's own launcher sometimes hangs
 mkdir -p phone-out
 for f in old new; do
   adb push $f.apk /data/local/tmp/$f.apk >/dev/null

@@ -22,7 +22,7 @@ export function SellerHome() {
   const { me, shop, settings } = useApp(), { act, busy } = useAct(), [tab, setTab] = useState<'run' | 'done'>('run');
   const d = useData(() => rows<Order[]>(sb.from('orders').select().eq('shop_id', me!.id).order('id', { ascending: false }).limit(80)), [me!.id], 15000);
   const wallet = useData(() => rows<{ balance: number }>(sb.from('wallets').select('balance').eq('shop_id', me!.id).single()), [me!.id]);
-  const list = d.data ?? [], fresh = list.filter((o) => o.status === 'placed'), run = list.filter((o) => (!o.closed_at && o.status !== 'placed') || (o.status === 'delivered' && !o.cash_settled_at)), done = list.filter((o) => o.closed_at && !run.includes(o));
+  const list = d.data ?? [], fresh = list.filter((o) => o.status === 'placed'), run = list.filter((o) => (!o.closed_at && o.status !== 'placed') || (o.status === 'delivered' && !o.cash_settled_at) || (o.refund_due && !o.refunded_at)), done = list.filter((o) => o.closed_at && !run.includes(o));
   const low = settings.wallet_enabled && wallet.data && wallet.data.balance <= settings.wallet_floor;
   return <><HomeBar photo={shop!.photo ?? me!.photo} name={shop!.name} sub={<><OpenChip on={shop!.is_open} yes="দোকান খোলা" no="দোকান বন্ধ" />{settings.wallet_enabled && wallet.data && <Balance n={wallet.data.balance} />}</>}><Switch label="দোকান খোলা" on={shop!.is_open} disabled={busy || (me!.status !== 'active' && !shop!.is_open)} set={(v) => act(async () => { const { error } = await sb.from('shops').update({ is_open: v }).eq('id', me!.id); if (error) throw new Error(say(error)); }, v ? 'দোকান খোলা হয়েছে' : 'দোকান বন্ধ করা হয়েছে')} /></HomeBar>
     <HomeBody><Gate />

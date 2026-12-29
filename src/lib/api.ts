@@ -38,18 +38,36 @@ export async function useSession_(s: Session) {
   if (error) throw new Error(plain);
 }
 
-/** Shrinks a photo on the phone, uploads it, returns its address */
-export async function uploadPhoto(file: File, uid: string, max = 900): Promise<string> {
+/** Shrinks a photo on the phone, so it also goes through on a slow line */
+async function shrink(file: File, max: number, quality = 0.82): Promise<Blob> {
   let img: ImageBitmap;
   try { img = await createImageBitmap(file); } catch { throw new Error('ছবিটি খোলা যাচ্ছে না। অন্য ছবি দিন'); }
   const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.82));
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', quality));
   if (!blob) throw new Error('ছবিটি খোলা যাচ্ছে না। অন্য ছবি দিন');
-  const path = `${uid}/${Date.now()}.jpg`;
-  const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+  return blob;
+}
+async function put(bucket: string, path: string, blob: Blob) {
+  const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
   if (error) throw new Error(navigator.onLine ? 'ছবি পাঠানো যায়নি। আবার চেষ্টা করুন' : offline);
+}
+/** Uploads a public photo (product, shop, face, QR) and returns its address */
+export async function uploadPhoto(file: File, uid: string, max = 900): Promise<string> {
+  const path = `${uid}/${Date.now()}.jpg`;
+  await put('photos', path, await shrink(file, max));
   return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+/** Chat pictures are private: only the two people of the talk can open them */
+export async function sendChatPhoto(file: File, order: number, uid: string): Promise<string> {
+  const path = `${order}/${uid}/${crypto.randomUUID()}.jpg`;
+  await put('chat', path, await shrink(file, 1100, 0.7));
+  return path;
+}
+export async function chatPhoto(path: string): Promise<string> {
+  const { data, error } = await sb.storage.from('chat').createSignedUrl(path, 3600);
+  if (error) throw new Error('ছবি আসেনি');
+  return data.signedUrl;
 }

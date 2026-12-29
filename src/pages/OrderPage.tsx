@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { Check, Navigation, Users } from 'lucide-react';
+import { Check, MessageCircle, Navigation, Users } from 'lucide-react';
 import { rpc } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { bd, bn, clock, day, digits, kmText, statusText, tk, tone } from '../lib/format';
-import type { NearRider, OrderFull } from '../lib/types';
+import type { ChatRole, NearRider, OrderFull } from '../lib/types';
 import { Fare, FareStart, FarePick } from '../ui/fare';
+import { PaidBadge, PayCustomer, PaySeller, ShowQr } from '../ui/pay';
 import { MapView, Road, type Pin } from '../ui/art';
 import { askReason, Call, confirm, Empty, Failed, Field, Go, Head, Loading, mmss, Photo, Sheet, toast, useLeft } from '../ui/kit';
 import { Line, reorder } from './Customer';
@@ -13,8 +14,10 @@ import { Line, reorder } from './Customer';
 const sellerNo = ['পণ্য শেষ', 'দোকান বন্ধ করছি', 'এত দূরে পাঠানো যাবে না', 'দাম ভুল ছিল'];
 const custNo = ['ভুলে অর্ডার করেছি', 'দেরি হচ্ছে', 'আর লাগবে না'];
 
-export default function OrderPage() {
-  const id = Number(useParams().id), { me } = useApp();
+/** A fresh page per order, so a choice made on one order never leaks into the next */
+export default function OrderPage() { const id = Number(useParams().id); return <One key={id} id={id} />; }
+function One({ id }: { id: number }) {
+  const { me } = useApp();
   const d = useData(() => rpc<OrderFull>('get_order', { o: id }), [id], 8000), o = d.data;
   if (!o) return <><Head title="অর্ডার" back />{d.error ? <Failed error={d.error} retry={d.reload} /> : <Loading />}</>;
   const role = me!.role, live = !o.closed_at;
@@ -23,6 +26,7 @@ export default function OrderPage() {
       {(live || o.status === 'delivered') && <Road o={o} />}
       <Now o={o} role={role} />
       {live && o.fare_by && <Fare o={o} role={role} />}
+      {role === 'customer' && <PayCustomer o={o} />}{role === 'seller' && <PaySeller o={o} />}
       {role === 'seller' && <SellerWork o={o} />}{role === 'rider' && <RiderWork o={o} />}{role === 'customer' && <CustomerWork o={o} />}{role === 'admin' && <AdminWork o={o} />}
       <People o={o} role={role} />
       {live && <Track o={o} />}
@@ -68,9 +72,11 @@ function SellerWork({ o }: { o: OrderFull }) {
   if (o.status === 'accepted' || o.status === 'ready' || o.status === 'assigned') return <div className="card space-y-3 p-4">
     {o.rider ? <p className="flex items-center gap-2 font-semibold text-good"><Check />{o.arrived_at ? 'রাইডার দোকানে পৌঁছেছে' : 'রাইডার ঠিক হয়েছে, আসছে'}</p> : <p className="text-muted">{o.fare_by ? 'ভাড়া ঠিক হলে রাইডাররা অর্ডারটা নিতে পারবে।' : 'অর্ডারটা রাইডারদের তালিকায় আছে। তাড়া থাকলে ডাক দিন।'}</p>}{said}
     {o.status === 'accepted' && <Go busy={busy} className="btn-main w-full" onClick={() => act(() => rpc('mark_ready', { o: o.id }), 'প্যাকিং শেষ')}><Check />প্যাকিং শেষ, রেডি</Go>}
-    {o.rider && (o.status === 'assigned' || o.arrived_at) && <Go busy={busy} disabled={!!o.fare_by} className={o.status === 'assigned' ? 'btn-main w-full' : 'btn-line w-full'} onClick={async () => { if (await confirm('রাইডারকে পণ্য দিয়ে দিয়েছেন?', `${o.rider!.name}, ${bn(o.items.length)} ধরনের পণ্য`, 'দিয়ে দিয়েছি')) act(() => rpc('tick_handover', { o: o.id }), 'অর্ডার রাস্তায়'); }}>রাইডারকে দিয়ে দিয়েছি</Go>}
+    {o.rider && o.paid_at && <p className="rounded-xl bg-good-soft px-4 py-3 font-semibold text-good">টাকা আগেই পেয়েছেন। রাইডারকে ভাড়া {tk(o.fare)} দেবেন।</p>}
+    {o.rider && (o.status === 'assigned' || o.arrived_at) && <Go busy={busy} disabled={!!o.fare_by} className={o.status === 'assigned' ? 'btn-main w-full' : 'btn-line w-full'} onClick={async () => { if (await confirm(o.paid_at ? `পণ্য আর ভাড়া ${tk(o.fare)} দিয়েছেন?` : 'রাইডারকে পণ্য দিয়ে দিয়েছেন?', o.paid_at ? `কাস্টমার সব টাকা আপনাকে দিয়েছে, তাই ${o.rider!.name} এর ভাড়া ${tk(o.fare)} এখন আপনি দেবেন।` : `${o.rider!.name}, ${bn(o.items.length)} ধরনের পণ্য`, 'দিয়ে দিয়েছি')) act(() => rpc('tick_handover', { o: o.id }), 'অর্ডার রাস্তায়'); }}>রাইডারকে দিয়ে দিয়েছি</Go>}
     {!o.rider && call}
     <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2">{!o.fare_by && <FareStart o={o} role="seller" />}{o.rider ? <Change o={o} /> : <button disabled={busy} className="py-2 font-semibold text-bad" onClick={drop}>অর্ডার বাতিল</button>}</div></div>;
+  if (o.status === 'delivered' && !o.cash_settled_at && o.collected === 'online') return <Go busy={busy} className="btn-main w-full" onClick={async () => { if (await confirm(`${o.rider?.name} কে ${tk(o.fare)} দিয়েছেন?`, `কাস্টমার ${tk(o.items_total + o.fare)} অনলাইনে দিয়েছে। টাকা এসেছে কিনা দেখে নিন।`, 'দিয়েছি')) act(() => rpc('confirm_cash', { o: o.id }), 'হিসাব মিলেছে'); }}>রাইডারকে ভাড়া {tk(o.fare)} দিয়েছি</Go>;
   if (o.status === 'delivered' && !o.cash_settled_at) return <Go busy={busy} className="btn-main w-full" onClick={async () => { if (await confirm(`${tk(o.items_total)} হাতে পেয়েছেন?`, `${o.rider?.name} এর কাছ থেকে টাকা গুনে নিন।`, 'পেয়েছি')) act(() => rpc('confirm_cash', { o: o.id }), 'হিসাব মিলেছে'); }}>রাইডারের কাছ থেকে {tk(o.items_total)} পেয়েছি</Go>;
   return null;
 }
@@ -87,13 +93,15 @@ function Change({ o }: { o: OrderFull }) {
 }
 
 function RiderWork({ o }: { o: OrderFull }) {
-  const { act, busy } = useAct(), [code, setCode] = useState('');
+  const { act, busy } = useAct(), [code, setCode] = useState(''), [online, setOnline] = useState(false), said = o.payment?.status === 'pending';
   if (o.status === 'accepted' || o.status === 'assigned') return <div className="card space-y-3 p-4"><p className="font-medium">{o.arrived_at ? (o.status === 'accepted' ? 'দোকানে প্যাকিং চলছে। একটু অপেক্ষা করুন।' : 'পণ্য গুনে বুঝে নিন। দোকানদার "দিয়ে দিয়েছি" চাপলেই রওনা হতে পারবেন।') : o.status === 'accepted' ? 'দোকানে যান, প্যাকিং চলছে।' : 'পণ্য রেডি, দোকানে যান।'}</p>
     {o.arrived_at ? <p className="flex items-center gap-2 font-semibold text-good"><Check />দোকানকে জানানো হয়েছে</p> : <Go busy={busy} className="btn-main w-full" onClick={() => act(() => rpc('tick_handover', { o: o.id }), 'দোকানকে জানানো হয়েছে')}>দোকানে পৌঁছেছি</Go>}<Change o={o} /></div>;
-  if (o.status !== 'picked') return o.status === 'delivered' && !o.cash_settled_at ? <p className="rounded-xl bg-warn-soft px-4 py-3 font-medium">দোকানকে {tk(o.items_total)} দিন। দোকানদার টিক দিলে হিসাব শেষ।</p> : null;
-  return <div className="card space-y-4 p-4"><div className="text-center"><p className="text-muted">কাস্টমারের কাছ থেকে নগদ নিন</p><b className="text-4xl">{tk(o.items_total + o.fare)}</b><p className="text-muted">দোকানের {tk(o.items_total)}, আপনার ভাড়া {tk(o.fare)}</p></div>
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); act(async () => { if (!(await rpc<boolean>('complete_delivery', { o: o.id, p_code: code }))) { setCode(''); throw new Error('কোড মেলেনি। কাস্টমারের অ্যাপে কোডটি দেখে নিন'); } }, 'ডেলিভারি শেষ'); }}>
-      <Field label="কাস্টমারের ৪ সংখ্যার কোড"><input className="input text-center text-3xl tracking-[.4em]" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => setCode(digits(e.target.value).slice(0, 4))} /></Field><Go busy={busy} className="btn-main w-full" disabled={code.length !== 4}>পৌঁছে দিয়েছি</Go></form>
+  if (o.status !== 'picked') return o.status === 'delivered' && !o.cash_settled_at ? o.collected === 'online' ? <p className="rounded-xl bg-warn-soft px-4 py-3 font-medium">টাকা দোকান পেয়েছে। দোকান থেকে আপনার ভাড়া {tk(o.fare)} নিন।</p> : <p className="rounded-xl bg-warn-soft px-4 py-3 font-medium">দোকানকে {tk(o.items_total)} দিন। দোকানদার টিক দিলে হিসাব শেষ।</p> : null;
+  return <div className="card space-y-4 p-4"><PaidBadge o={o} />
+    {o.paid_at ? <p className="text-center text-muted">{o.fare_given ? `আপনার ভাড়া ${tk(o.fare)} দোকান থেকে পেয়েছেন।` : `আপনার ভাড়া ${tk(o.fare)} দোকান দেবে।`}</p> : <p className="text-center text-muted">দোকানের {tk(o.items_total)}, আপনার ভাড়া {tk(o.fare)}</p>}
+    {!o.paid_at && o.pay.length > 0 && <><ShowQr o={o} />{said && <p className="rounded-xl bg-warn-soft px-4 py-3">কাস্টমার অনলাইনে টাকা দিয়েছে বলেছে। দোকান মিলিয়ে দেখছে।</p>}<div className="grid grid-cols-2 gap-2">{([[false, 'নগদ পেয়েছি'], [true, 'দোকানকে অনলাইনে দিয়েছে']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={online === v} className={`btn btn-sm ${online === v ? 'btn-on' : 'btn-line'}`} onClick={() => setOnline(v)}>{t}</button>)}</div></>}
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); act(async () => { if (!(await rpc<boolean>('complete_delivery', { o: o.id, p_code: code, p_online: online }))) { setCode(''); throw new Error('কোড মেলেনি। কাস্টমারের অ্যাপে কোডটি দেখে নিন'); } }, 'ডেলিভারি শেষ'); }}>
+      <Field label="কাস্টমারের ৪ সংখ্যার কোড"><input className="input text-center text-3xl tracking-[.4em]" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => setCode(digits(e.target.value).slice(0, 4))} /></Field><Go busy={busy} className="btn-main w-full" disabled={code.length !== 4}>{o.paid_at || online ? 'পৌঁছে দিয়েছি' : `${tk(o.items_total + o.fare)} নিয়েছি, পৌঁছে দিয়েছি`}</Go></form>
     <button disabled={busy} className="w-full py-2 font-semibold text-bad" onClick={async () => { const w = await askReason('ডেলিভারি দেওয়া যায়নি?', ['বাড়িতে কেউ নেই', 'ফোন ধরছে না', 'কাস্টমার নিতে চায়নি', 'ঠিকানা ভুল'], 'ফেরত নিন', 'পণ্য দোকানে ফেরত দিতে হবে।'); if (w) act(() => rpc('return_order', { o: o.id, p_reason: w }), 'পণ্য দোকানে ফেরত দিন'); }}>দেওয়া যায়নি, ফেরত নিচ্ছি</button></div>;
 }
 function AdminWork({ o }: { o: OrderFull }) {
@@ -103,11 +111,12 @@ function AdminWork({ o }: { o: OrderFull }) {
 }
 
 function People({ o, role }: { o: OrderFull; role: string }) {
-  const row = (photo: string | null | undefined, name: string, sub: string, phone: string) => <div className="flex items-center gap-3 p-4"><Photo round src={photo} alt={name} className="size-14 shrink-0 text-xl" /><div className="min-w-0 flex-1"><b className="block truncate text-lg">{name}</b><span className="block text-muted">{sub}</span></div><Call phone={phone} label={name + ' কে ফোন করুন'} /></div>;
+  const talk = role !== 'admin' && (!o.closed_at || Date.now() - +new Date(o.closed_at) < 86400e3);
+  const row = (who: ChatRole, photo: string | null | undefined, name: string, sub: string, phone: string) => <div className="flex items-center gap-3 p-4"><Photo round src={photo} alt={name} className="size-14 shrink-0 text-xl" /><div className="min-w-0 flex-1"><b className="block truncate text-lg">{name}</b><span className="block text-muted">{sub}</span></div>{talk && <Link to={`/order/${o.id}/chat/${who}`} aria-label={name + ' কে লিখুন'} className="relative grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-ink"><MessageCircle className="size-5" />{!!o.unread[who] && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-[#c62828] px-1 text-center text-xs font-bold leading-5 text-white">{bn(o.unread[who]!)}</span>}</Link>}<Call phone={phone} label={name + ' কে ফোন করুন'} /></div>;
   return <div className="card divide-y divide-line">
-    {o.rider && role !== 'rider' && row(o.rider.photo, o.rider.name, `${o.rider.vehicle}, ${bd(o.rider.phone)}`, o.rider.phone)}
-    {role !== 'seller' && row(o.shop.photo, o.shop.name, [o.shop.address, o.shop.area].filter(Boolean).join(', '), o.shop.phone)}
-    {role !== 'customer' && row(null, o.customer_name, `${o.address}, ${o.area_name}`, o.customer_phone)}
+    {o.rider && role !== 'rider' && row('rider', o.rider.photo, o.rider.name, `${o.rider.vehicle}, ${bd(o.rider.phone)}`, o.rider.phone)}
+    {role !== 'seller' && row('seller', o.shop.photo, o.shop.name, [o.shop.address, o.shop.area].filter(Boolean).join(', '), o.shop.phone)}
+    {role !== 'customer' && row('customer', o.customer_photo, o.customer_name, `${o.address}, ${o.area_name}`, o.customer_phone)}
     {o.note && <p className="p-4"><b>কাস্টমারের কথা:</b> {o.note}</p>}
   </div>;
 }
@@ -124,10 +133,10 @@ function Track({ o }: { o: OrderFull }) {
 }
 function Bill({ o, role }: { o: OrderFull; role: string }) {
   return <div className="card p-4"><div className="mb-3 space-y-2.5">{o.items.map((i) => <div key={i.id} className="flex items-center gap-3"><Photo src={i.photo} alt={i.name} className="size-11 shrink-0" /><div className="min-w-0 flex-1"><span className="block font-medium">{i.name}</span><span className="text-muted">{i.unit} × {bn(i.qty)}</span></div><span>{tk(i.price * i.qty)}</span></div>)}</div>
-    <div className="space-y-1 border-t border-line pt-3"><Line a="পণ্যের দাম" b={tk(o.items_total)} /><Line a="রিকশা ভাড়া" b={tk(o.fare)} /><div className="text-lg font-bold"><Line a="মোট নগদ" b={tk(o.items_total + o.fare)} /></div>{o.commission > 0 && (role === 'seller' || role === 'admin') && <div className="text-muted"><Line a="Sodai কমিশন (ওয়ালেট থেকে)" b={tk(o.commission)} /></div>}</div></div>;
+    <div className="space-y-1 border-t border-line pt-3"><Line a="পণ্যের দাম" b={tk(o.items_total)} /><Line a="রিকশা ভাড়া" b={tk(o.fare)} /><div className="text-lg font-bold"><Line a={o.paid_at ? 'মোট, দেওয়া হয়ে গেছে' : 'মোট'} b={tk(o.items_total + o.fare)} /></div>{o.commission > 0 && (role === 'seller' || role === 'admin') && <div className="text-muted"><Line a="Sodai কমিশন (ওয়ালেট থেকে)" b={tk(o.commission)} /></div>}</div></div>;
 }
 function Steps({ o }: { o: OrderFull }) {
-  const s: [string, string | null][] = [['অর্ডার হয়েছে', o.created_at], ['দোকান গ্রহণ করেছে', o.accepted_at], ['প্যাকিং শেষ', o.ready_at], ['রাইডার ঠিক হয়েছে', o.assigned_at], ['রাইডার দোকানে পৌঁছেছে', o.arrived_at], ['রওনা হয়েছে', o.picked_at], ['পৌঁছে গেছে', o.delivered_at], ['দোকান টাকা পেয়েছে', o.cash_settled_at]];
+  const s: [string, string | null][] = [['অর্ডার হয়েছে', o.created_at], ['দোকান গ্রহণ করেছে', o.accepted_at], ['প্যাকিং শেষ', o.ready_at], ['রাইডার ঠিক হয়েছে', o.assigned_at], ['রাইডার দোকানে পৌঁছেছে', o.arrived_at], ['রওনা হয়েছে', o.picked_at], ['পৌঁছে গেছে', o.delivered_at], ['দোকান অনলাইনে টাকা পেয়েছে', o.paid_at], [o.collected === 'online' ? 'রাইডার ভাড়া পেয়েছে' : 'দোকান টাকা পেয়েছে', o.cash_settled_at], ['টাকা ফেরত দেওয়া হয়েছে', o.refunded_at]];
   const done = s.filter(([, t]) => t).sort((a, b) => +new Date(a[1]!) - +new Date(b[1]!));
   return <ol className="card space-y-2 p-4">{done.map(([t, at]) => <li key={t} className="flex items-center gap-3"><Check className="size-5 text-good" /><span className="flex-1">{t}</span><span className="text-muted">{clock(at!)}</span></li>)}</ol>;
 }

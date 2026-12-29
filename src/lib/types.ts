@@ -33,8 +33,16 @@ export interface Order {
   closed_at: string | null; close_reason: string | null; created_at: string; arrived_at: string | null;
   /** An open question about the fare: how much, who asked, until when */
   fare_ask: number | null; fare_by: 'seller' | 'customer' | null; fare_until: string | null; fare_reason: string | null; fare_rider_ok: boolean;
+  paid_at: string | null; collected: 'cash' | 'online' | null; refund_due: boolean; refunded_at: string | null; fare_given: boolean;
 }
+export type PayKind = 'bkash' | 'nagad' | 'rocket' | 'qr';
+export interface PayWay { kind: PayKind; phone: string | null; qr: string | null; active?: boolean }
+export type ChatRole = 'customer' | 'seller' | 'rider';
+export interface Message { id: number; order_id: number; from_id: string; to_id: string; body: string; image: string | null; created_at: string; got_at: string | null; read_at: string | null }
 export interface OrderFull extends Order {
+  /** Ways to pay the shop. Empty until the shop has accepted and the fare is settled. */
+  pay: PayWay[]; payment: { status: 'pending' | 'approved' | 'rejected'; id?: number; method?: PayKind; sender?: string; trx_id?: string; amount?: number; reason?: string | null } | null;
+  unread: Partial<Record<ChatRole, number>>; customer_photo: string | null;
   now: string; code: string | null; offers: { side: 'seller' | 'customer'; amount: number; at: string }[];
   items: { id: number; product_id: number | null; name: string; unit: string; photo: string | null; price: number; qty: number }[];
   shop: { name: string; photo: string | null; address: string | null; area: string; lat: number | null; lng: number | null; phone: string; category_id: number };

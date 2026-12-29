@@ -13,6 +13,7 @@ import OrderPage from './pages/OrderPage';
 import { SellerHome, SellerProducts, SellerWallet } from './pages/Seller';
 import { RiderHistory, RiderHome } from './pages/Rider';
 import { Me, News } from './pages/Me';
+import { Chat } from './pages/Chat';
 const Admin = lazy(() => import('./pages/admin/Admin'));
 
 const tabs = {
@@ -28,12 +29,12 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto min-h-dvh max-w-xl px-4 pb-28">
       <UpdateBar />{children}
-      <nav data-nav aria-label="মেনু" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card safe-b"><div className="mx-auto flex max-w-xl">
+      {!pathname.includes('/chat/') && <nav data-nav aria-label="মেনু" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card safe-b"><div className="mx-auto flex max-w-xl">
         {tabs[role].filter(([to]) => to !== '/wallet' || settings.wallet_enabled).map(([to, label, Icon]) => <NavLink key={to} to={to} end className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[.875rem] font-semibold ${isActive ? 'text-brand-ink' : 'text-muted'}`}>
           <Icon className="size-6" strokeWidth={pathname === to ? 2.5 : 2} />{label}
           {n(to) > 0 && <span className="absolute left-1/2 top-1 ml-1.5 min-w-5 rounded-full bg-brand-btn px-1 text-center text-xs font-bold leading-5 text-white">{bn(n(to))}</span>}
         </NavLink>)}
-      </div></nav>
+      </div></nav>}
     </div>
   );
 }
@@ -65,6 +66,7 @@ export default function App() {
       {Object.entries(own).map(([p, el]) => <Route key={p} path={p} element={el} />)}
       <Route path="/news" element={me ? <News /> : <Navigate to="/login" replace />} />
       <Route path="/me" element={<Me />} />
+      <Route path="/order/:id/chat/:who" element={me ? <Chat key={pathname} /> : <Navigate to="/login" replace />} />
       <Route path="/order/:id" element={me ? <OrderPage /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></Shell>

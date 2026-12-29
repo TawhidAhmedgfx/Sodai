@@ -20,7 +20,7 @@ function Ask({ title, from, up, yes, busy, send, close }: { title: string; from:
 /** Small link that opens the bargaining, while there are tries left */
 export function FareStart({ o, role }: { o: OrderFull; role: Side }) {
   const [open, setOpen] = useState(false), { act, busy } = useAct();
-  if (left(o, role) < 1) return null;
+  if (left(o, role) < 1 || o.paid_at || o.payment?.status === 'pending') return null;
   return <><button className="flex items-center gap-2 py-2 font-semibold text-brand-ink" onClick={() => setOpen(true)}><ArrowRightLeft className="size-5" />{role === 'seller' ? 'ভাড়া বদলান' : 'ভাড়া নিয়ে কথা বলুন'}</button>
     {open && <Ask title={role === 'seller' ? 'নতুন ভাড়া' : 'আপনি কত দিতে চান?'} from={o.fare} up={role === 'seller'} yes={role === 'seller' ? 'চাইছি' : 'দিতে চাই'} busy={busy} close={() => setOpen(false)} send={async (n) => { await act(() => rpc('propose_fare', { o: o.id, p_amount: n }), 'জানানো হয়েছে'); setOpen(false); }} />}</>;
 }

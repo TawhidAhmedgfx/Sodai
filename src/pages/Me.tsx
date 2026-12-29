@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronRight, KeyRound, LogOut, MapPin, Phone, Store, UserRound } from 'lucide-react';
+import { Bell, ChevronRight, KeyRound, LogOut, MapPin, Phone, QrCode, Store, UserRound } from 'lucide-react';
 import { account, rows, rpc, sb, say, useSession_ } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { accText, accTone, bd, bdText, bn, day, digits, phoneOf, roleText } from '../lib/format';
 import { confirm, Empty, Field, Go, Head, PickPhoto, Sheet, Switch } from '../ui/kit';
 import { Rickshaw } from '../ui/art';
 import { PinField, PlaceField } from '../ui/place';
+import { PaySetup } from '../ui/pay';
 
 export function News() {
   const { notes, readAll } = useApp(), [fresh] = useState(() => new Set(notes.filter((n) => !n.read).map((n) => n.id)));
@@ -22,7 +23,7 @@ export function Me({ admin }: { admin?: boolean }) {
     {me ? <div className="card mb-5 flex items-center gap-4 p-4"><PickPhoto round uid={me.id} src={me.photo} label={me.name} onDone={(photo) => act(async () => { const { error } = await sb.from('profiles').update({ photo }).eq('id', me.id); if (error) throw new Error(say(error)); }, 'ছবি বদল হয়েছে')} /><div className="min-w-0"><h2 className="text-xl">{me.name}</h2><p className="text-muted">{bd(me.phone)}</p><div className="mt-1 flex flex-wrap gap-1.5"><span className="chip bg-brand-soft text-brand-ink">{roleText[me.role]}</span>{me.status !== 'active' && <span className={`chip ${accTone[me.status]}`}>{accText[me.status]}</span>}{me.warnings > 0 && <span className="chip bg-bad-soft text-bad">সতর্কতা {bn(me.warnings)}/{bn(settings.warn_limit)}</span>}</div></div></div>
       : <div className="card mb-5 p-5 text-center"><Rickshaw className="mx-auto mb-3 w-28 text-ink" /><h2 className="mb-4 text-lg">অর্ডার করতে অ্যাকাউন্ট খুলুন</h2><Link to="/join" className="btn btn-main w-full">নতুন অ্যাকাউন্ট</Link><Link to="/login" className="btn btn-line mt-3 w-full">লগইন করুন</Link></div>}
     {me && <div className="card mb-5 divide-y divide-line">
-      {item(<Bell />, 'খবর', () => go('/news'))}      {item(<UserRound />, 'নাম, ঠিকানা ও নম্বর', () => setOpen('profile'))}{me.role === 'seller' && item(<Store />, 'দোকানের তথ্য', () => setOpen('shop'))}{me.role === 'rider' && item(<MapPin />, 'কোন কোন বাজারে কাজ করি', () => setOpen('areas'))}{item(<KeyRound />, 'PIN বদলান', () => setOpen('pin'))}</div>}
+      {item(<Bell />, 'খবর', () => go('/news'))}      {item(<UserRound />, 'নাম, ঠিকানা ও নম্বর', () => setOpen('profile'))}{me.role === 'seller' && item(<Store />, 'দোকানের তথ্য', () => setOpen('shop'))}{me.role === 'seller' && item(<QrCode />, 'টাকা নেওয়ার নম্বর ও QR', () => setOpen('pay'))}{me.role === 'rider' && item(<MapPin />, 'কোন কোন বাজারে কাজ করি', () => setOpen('areas'))}{item(<KeyRound />, 'PIN বদলান', () => setOpen('pin'))}</div>}
     <h2 className="mb-2 text-lg">অ্যাপ সেটিংস</h2>
     <div className="card mb-5 divide-y divide-line">
       <div className="p-4"><p className="mb-2 font-medium">থিম</p><div className="grid grid-cols-3 gap-2">{([['auto', 'ফোনের মতো'], ['light', 'আলো'], ['dark', 'অন্ধকার']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.theme === v} className={`btn btn-sm ${prefs.theme === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ theme: v })}>{t}</button>)}</div></div>
@@ -32,7 +33,7 @@ export function Me({ admin }: { admin?: boolean }) {
     </div>
     {me && <Go busy={busy} className="btn-bad w-full" onClick={async () => { if (await confirm('লগআউট করবেন?', '', 'লগআউট', true)) { await logout(); go('/'); } }}><LogOut className="size-5" />লগআউট</Go>}
     <p className="mt-6 text-center text-muted">Sodai {bd(__VERSION__)}<br />Made by Tawhid Ahmed</p>
-    {open === 'profile' && <EditProfile close={() => setOpen('')} />}{open === 'shop' && <EditShop close={() => setOpen('')} />}{open === 'areas' && <EditAreas close={() => setOpen('')} />}{open === 'pin' && <EditPin close={() => setOpen('')} />}
+    {open === 'profile' && <EditProfile close={() => setOpen('')} />}{open === 'shop' && <EditShop close={() => setOpen('')} />}{open === 'areas' && <EditAreas close={() => setOpen('')} />}{open === 'pay' && <PaySetup close={() => setOpen('')} />}{open === 'pin' && <EditPin close={() => setOpen('')} />}
   </>;
 }
 

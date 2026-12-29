@@ -16,6 +16,7 @@ def wait(what, f, s=90):
     shot('failed'); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')); raise SystemExit('FAILED: ' + what)
 
 assert b'127.0.0.1:54321' in b''.join(open(p, 'rb').read() for p in __import__('glob').glob('dist/assets/index-*.js')), 'not a test build'
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')  # the emulator's own launcher sometimes hangs
 print(adb('reverse', 'tcp:54321', 'tcp:54321'))
 print(adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk'))
 adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS'); adb('logcat', '-c')
