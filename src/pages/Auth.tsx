@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Bike, ChevronRight, MapPin, ShoppingBasket, Store } from 'lucide-react';
+import { Bike, ChevronRight, ShoppingBasket, Store } from 'lucide-react';
 import { account, useSession_ } from '../lib/api';
 import { useAct, useApp } from '../lib/app';
 import { bd, digits, phoneOf } from '../lib/format';
-import { deviceId, getPos, type Pos } from '../lib/native';
+import { deviceId, paintBars, type Pos } from '../lib/native';
 import { Field, Go, Head, toast } from '../ui/kit';
-import { Logo, Rickshaw } from '../ui/art';
+import { Rickshaw } from '../ui/art';
+import { Bag } from '../ui/brand';
+import { PinField, PlaceField } from '../ui/place';
 
 type Out = { session: { access_token: string; refresh_token: string } };
 const Num = ({ value, set, max, ...p }: { value: string; set: (v: string) => void; max: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'max'>) =>
@@ -17,14 +19,14 @@ export function Login() {
   const [phone, setPhone] = useState(''), [pin, setPin] = useState('');
   return (
     <div className="mx-auto min-h-dvh max-w-md">
-      <div className="fringe bg-[#23279a] px-6 pb-8 text-white safe-t"><Logo className="mb-3 mt-12 size-16" /><h1 className="text-3xl">Sodai</h1><p className="mt-1 text-lg opacity-90">এলাকার বাজার, রিকশায় বাড়ি পর্যন্ত</p></div>
-      <form className="space-y-4 px-6 pt-9" onSubmit={(e) => { e.preventDefault(); act(async () => { const r = await account<Out>({ action: 'login', phone, pin }); await useSession_(r.session); go('/', { replace: true }); }); }}>
+      <div data-bar className="flow-root bg-brand px-6 pb-12 text-center text-white safe-t"><Bag className="mx-auto mb-3 mt-12 w-20" /><h1 className="text-3xl">Sodai</h1><p className="mt-1 text-xl font-bold">এলাকার বাজার, ঘরের দরজায়</p></div>
+      <form className="relative -mt-6 space-y-4 rounded-t-[1.75rem] bg-bg px-6 pt-8" onSubmit={(e) => { e.preventDefault(); act(async () => { const r = await account<Out>({ action: 'login', phone, pin }); await useSession_(r.session); go('/', { replace: true }); }); }}>
         <Field label="মোবাইল নম্বর"><Num value={phone} set={setPhone} max={11} autoComplete="tel" placeholder="01XXXXXXXXX" /></Field>
         <Field label="৬ সংখ্যার PIN"><Num value={pin} set={setPin} max={6} type="password" autoComplete="current-password" /></Field>
         <Go busy={busy} className="btn-main w-full" disabled={phone.length !== 11 || pin.length !== 6}>লগইন করুন</Go>
         <Link to="/join" className="btn btn-line w-full">নতুন অ্যাকাউন্ট খুলুন</Link>
-        <Link to="/" className="block py-2 text-center font-semibold text-nil-ink">আগে বাজার ঘুরে দেখি</Link>
-        <p className="text-center text-muted">PIN ভুলে গেলে অ্যাডমিনকে ফোন করুন{settings.support_phone && <>: <a className="font-semibold text-nil-ink" href={'tel:' + settings.support_phone}>{bd(settings.support_phone)}</a></>}</p>
+        <Link to="/" className="block py-2 text-center font-semibold text-brand-ink">আগে বাজার ঘুরে দেখি</Link>
+        <p className="text-center text-muted">PIN ভুলে গেলে অ্যাডমিনকে ফোন করুন{settings.support_phone && <>: <a className="font-semibold text-brand-ink" href={'tel:' + settings.support_phone}>{bd(settings.support_phone)}</a></>}</p>
       </form>
     </div>
   );
@@ -41,19 +43,21 @@ export function Join() {
     <div className="mx-auto min-h-dvh max-w-md px-4 pb-8"><Head title="নতুন অ্যাকাউন্ট" back />
       <Rickshaw className="mx-auto mb-5 w-44 text-ink" />
       <div className="card divide-y divide-line">{kinds.map(([r, t, d, Icon]) => <button key={r} onClick={() => go('/join/' + r)} className="flex w-full items-center gap-4 p-4 text-left">
-        <span className="grid size-12 place-items-center rounded-xl bg-nil-soft text-nil-ink"><Icon /></span><span className="flex-1"><b className="block text-lg">{t}</b><span className="text-muted">{d}</span></span><ChevronRight className="text-muted" /></button>)}</div>
-      <Link to="/login" className="mt-5 block py-2 text-center font-semibold text-nil-ink">অ্যাকাউন্ট আছে, লগইন করব</Link>
+        <span data-role={r} className="grid size-12 place-items-center rounded-full bg-[var(--brand)] text-white"><Icon /></span><span className="flex-1"><b className="block text-lg">{t}</b><span className="text-muted">{d}</span></span><ChevronRight className="text-muted" /></button>)}</div>
+      <Link to="/login" className="mt-5 block py-2 text-center font-semibold text-brand-ink">অ্যাকাউন্ট আছে, লগইন করব</Link>
     </div>
   );
 }
 
 function JoinForm({ role }: { role: string }) {
-  const { areas, cats } = useApp(), go = useNavigate(), { busy, act } = useAct(), loc = useAct();
+  const { cats, me } = useApp(), go = useNavigate(), { busy, act } = useAct();
+  // The form already wears the colour of the role that is being chosen
+  useEffect(() => { document.documentElement.dataset.role = role; paintBars(); return () => { document.documentElement.dataset.role = me?.role ?? 'customer'; }; }, [role, me?.role]);
   const [f, setF] = useState<Record<string, string>>({ vehicle: 'রিকশা' }), [far, setFar] = useState<number[]>([]), [pos, setPos] = useState<Pos | null>(null), [more, setMore] = useState(false);
   const set = (k: string) => (v: string) => setF((o) => ({ ...o, [k]: v }));
   const text = (k: string, label: string, hint?: string, max = 80) => <Field label={label} hint={hint}><input className="input" value={f[k] ?? ''} onChange={(e) => set(k)(e.target.value)} maxLength={max} autoComplete={k === 'name' ? 'name' : 'off'} /></Field>;
   const num = (k: string, label: string, max: number, hint?: string, pw?: boolean) => <Field label={label} hint={hint}><Num value={f[k] ?? ''} set={set(k)} max={max} type={pw ? 'password' : 'text'} autoComplete={pw ? 'new-password' : 'off'} /></Field>;
-  const area = <Field label={role === 'rider' ? 'আপনার বাড়ি কোন এলাকায়' : role === 'seller' ? 'দোকান কোন এলাকায়' : 'আপনার এলাকা'}><select className="input" value={f.area_id ?? ''} onChange={(e) => set('area_id')(e.target.value)}><option value="">বাছুন</option>{areas.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>;
+  const area = <PlaceField label={role === 'rider' ? 'আপনার বাড়ি কোথায়' : role === 'seller' ? 'দোকান কোন বাজারে বা এলাকায়' : 'আপনার গ্রাম বা এলাকা'} value={f.area_id ? [Number(f.area_id)] : []} set={([a]) => set('area_id')(String(a))} />;
   const submit = () => act(async () => {
     if (f.pin !== f.pin2) throw new Error('দুই ঘরে PIN এক হয়নি');
     const { pin, pin2: _, ...rest } = f;
@@ -72,12 +76,12 @@ function JoinForm({ role }: { role: string }) {
         {num('phone', 'মোবাইল নম্বর', 11, 'যে নম্বর সব সময় চালু থাকে')}
         {role !== 'admin' && <>{area}{role !== 'rider' && text('address', role === 'seller' ? 'দোকানের ঠিকানা' : 'পুরো ঠিকানা', role === 'seller' ? undefined : 'পাড়া, রাস্তা, চেনার মতো কিছু', 300)}</>}
         {role === 'rider' && <>
-          <fieldset><legend className="mb-1 font-semibold">কোন কোন এলাকায় ডেলিভারি দেবেন</legend><div className="flex flex-wrap gap-2">{areas.filter((a) => a.active).map((a) => <button type="button" key={a.id} aria-pressed={far.includes(a.id)} onClick={() => setFar((x) => x.includes(a.id) ? x.filter((i) => i !== a.id) : [...x, a.id])} className={`btn btn-sm ${far.includes(a.id) ? 'btn-nil' : 'btn-line'}`}>{a.name}</button>)}</div></fieldset>
+          <PlaceField many only="bazar" label="কোন কোন বাজারে কাজ করবেন" value={far} set={setFar} hint="এই বাজারের দোকান থেকে ডাক আসবে" />
           <Field label="কী চালান"><select className="input" value={f.vehicle} onChange={(e) => set('vehicle')(e.target.value)}>{['রিকশা', 'অটোরিকশা', 'ভ্যান', 'সাইকেল', 'মোটরসাইকেল'].map((v) => <option key={v}>{v}</option>)}</select></Field></>}
         {(role === 'seller' || role === 'rider') && <>{num('nid', 'NID নম্বর', 17, 'শুধু অ্যাডমিন দেখতে পাবে')}{num('bkash', 'বিকাশ নম্বর (না থাকলে খালি রাখুন)', 11)}</>}
-        {role === 'seller' && <button type="button" className={`btn w-full ${pos ? 'btn-line text-good' : 'btn-line'}`} disabled={loc.busy} onClick={() => loc.act(async () => setPos(await getPos()))}><MapPin className="size-5" />{pos ? 'দোকানের জায়গা ঠিক হয়েছে' : 'দোকানে বসে লোকেশন দিন'}</button>}
+        {(role === 'seller' || role === 'customer') && <PinField label={role === 'seller' ? 'দোকানের জায়গা' : 'বাড়ির জায়গা'} value={pos} set={setPos} near={Number(f.area_id) || null} hint={role === 'seller' ? 'দোকানে বসে "এখানে আছি" চাপুন' : 'না দিলেও চলবে, দিলে রাইডার সহজে খুঁজে পাবে'} />}
         {role === 'customer' && (more ? <div className="space-y-4">{num('phone2', 'আরেকটি নম্বর', 11)}{text('holding', 'হোল্ডিং নম্বর', undefined, 40)}{text('father_name', 'বাবার নাম')}{text('local_name', 'এলাকায় যে নামে চেনে')}</div>
-          : <button type="button" className="font-semibold text-nil-ink" onClick={() => setMore(true)}>আরও তথ্য দিন, বাড়ি খুঁজতে সুবিধা হবে</button>)}
+          : <button type="button" className="font-semibold text-brand-ink" onClick={() => setMore(true)}>আরও তথ্য দিন, বাড়ি খুঁজতে সুবিধা হবে</button>)}
         {num('pin', '৬ সংখ্যার PIN বানান', 6, 'কাউকে বলবেন না। অ্যাডমিনও চাইবে না', true)}{num('pin2', 'PIN আবার লিখুন', 6, undefined, true)}
         <Go busy={busy} className="btn-main w-full" disabled={!f.name || f.phone?.length !== 11 || f.pin?.length !== 6 || f.pin2?.length !== 6}>{role === 'seller' || role === 'rider' ? 'আবেদন জমা দিন' : 'অ্যাকাউন্ট খুলুন'}</Go>
         {role === 'customer' && <Link to="/join/admin" className="block pt-6 text-center text-sm text-muted">অ্যাডমিন সেটআপ</Link>}

@@ -1,0 +1,16 @@
+project_id = "sodai-test"
+[api]
+port = 54321
+[db]
+port = 54322
+major_version = 17
+[studio]
+enabled = false
+[local_smtp]
+enabled = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = true
+[functions.account]
+verify_jwt = false

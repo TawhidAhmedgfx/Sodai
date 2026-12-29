@@ -6,6 +6,7 @@ import { useAct, useApp, useData } from '../lib/app';
 import { bd, bn, day, digits, tk } from '../lib/format';
 import type { Order, Product } from '../lib/types';
 import { confirm, Empty, Failed, Field, Go, Head, Loading, mmss, Photo, PickPhoto, Sheet, Switch, Tabs, useLeft } from '../ui/kit';
+import { HomeBar, HomeBody } from '../ui/brand';
 import { OrderRow } from './Customer';
 
 /** Shown instead of work while an account waits or is stopped */
@@ -14,7 +15,7 @@ export function Gate() {
   if (me!.status === 'active') return null;
   return <div className={`mb-5 rounded-2xl p-5 ${me!.status === 'pending' ? 'bg-warn-soft' : 'bg-bad-soft'}`}><h2 className="flex items-center gap-2 text-lg"><ClockAlert />{me!.status === 'pending' ? 'অনুমোদনের অপেক্ষায়' : 'অ্যাকাউন্ট সাময়িক বন্ধ'}</h2>
     <p className="mt-1">{me!.status === 'pending' ? (me!.role === 'seller' ? 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে পণ্য তুলে রাখতে পারেন।' : 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে "আমি" পাতায় নিজের ছবি দিয়ে রাখুন।') : `কারণ: ${me!.status_reason ?? '-'}`}</p>
-    {settings.support_phone && <a className="mt-2 inline-block font-semibold text-nil-ink" href={'tel:' + settings.support_phone}>অ্যাডমিনকে ফোন: {bd(settings.support_phone)}</a>}</div>;
+    {settings.support_phone && <a className="mt-2 inline-block font-semibold text-brand-ink" href={'tel:' + settings.support_phone}>অ্যাডমিনকে ফোন: {bd(settings.support_phone)}</a>}</div>;
 }
 
 export function SellerHome() {
@@ -22,19 +23,25 @@ export function SellerHome() {
   const d = useData(() => rows<Order[]>(sb.from('orders').select().eq('shop_id', me!.id).order('id', { ascending: false }).limit(80)), [me!.id], 15000);
   const wallet = useData(() => rows<{ balance: number }>(sb.from('wallets').select('balance').eq('shop_id', me!.id).single()), [me!.id]);
   const list = d.data ?? [], fresh = list.filter((o) => o.status === 'placed'), run = list.filter((o) => (!o.closed_at && o.status !== 'placed') || (o.status === 'delivered' && !o.cash_settled_at)), done = list.filter((o) => o.closed_at && !run.includes(o));
-  const low = wallet.data && wallet.data.balance <= settings.wallet_floor;
-  return <><Head title={shop!.name}><span className={`font-semibold ${shop!.is_open ? 'text-good' : 'text-muted'}`}>{shop!.is_open ? 'খোলা' : 'বন্ধ'}</span><Switch label="দোকান খোলা" on={shop!.is_open} disabled={busy || (me!.status !== 'active' && !shop!.is_open)} set={(v) => act(async () => { const { error } = await sb.from('shops').update({ is_open: v }).eq('id', me!.id); if (error) throw new Error(say(error)); }, v ? 'দোকান খোলা হয়েছে' : 'দোকান বন্ধ করা হয়েছে')} /></Head>
-    <Gate />
+  const low = settings.wallet_enabled && wallet.data && wallet.data.balance <= settings.wallet_floor;
+  return <><HomeBar photo={shop!.photo ?? me!.photo} name={shop!.name} sub={<><OpenChip on={shop!.is_open} yes="দোকান খোলা" no="দোকান বন্ধ" />{settings.wallet_enabled && wallet.data && <Balance n={wallet.data.balance} />}</>}><Switch label="দোকান খোলা" on={shop!.is_open} disabled={busy || (me!.status !== 'active' && !shop!.is_open)} set={(v) => act(async () => { const { error } = await sb.from('shops').update({ is_open: v }).eq('id', me!.id); if (error) throw new Error(say(error)); }, v ? 'দোকান খোলা হয়েছে' : 'দোকান বন্ধ করা হয়েছে')} /></HomeBar>
+    <HomeBody><Gate />
     {low && <Link to="/wallet" className="mb-4 block rounded-xl bg-bad-soft px-4 py-3 font-semibold text-bad">ওয়ালেটে টাকা নেই, তাই নতুন অর্ডার আসছে না। টাকা যোগ করুন।</Link>}
     {fresh.map((o) => <Fresh key={o.id} o={o} />)}
     <Tabs value={tab} set={setTab} items={[['run', 'চলছে', run.length], ['done', 'শেষ']]} />
     {d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !d.data ? <Loading /> : <div className="space-y-3">{(tab === 'run' ? run : done).map((o) => <OrderRow key={o.id} o={o} who={o.customer_name} />)}</div>}
     {d.data && !(tab === 'run' ? run : done).length && <Empty icon={<ClipboardList className="size-8" />} title={tab === 'run' ? 'এখন কোনো অর্ডার নেই' : 'এখনো কিছু শেষ হয়নি'}>{tab === 'run' && (shop!.is_open ? 'নতুন অর্ডার এলে শব্দ হবে।' : 'অর্ডার পেতে ওপরের সুইচে দোকান খুলুন।')}</Empty>}
-  </>;
+  </HomeBody></>;
+}
+export const OpenChip = ({ on, yes, no }: { on: boolean; yes: string; no: string }) => <span className="flex min-h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[.95rem] font-semibold text-[#1e293b]"><span className={`size-2.5 rounded-full ${on ? 'bg-[#0b9b6a]' : 'bg-[#94a0ad]'}`} />{on ? yes : no}</span>;
+/** Hidden until tapped, and hides itself again */
+function Balance({ n }: { n: number }) {
+  const [see, set] = useState(false);
+  return <button className="ml-1.5 min-h-7 rounded-full bg-white px-3 text-[.95rem] font-semibold text-brand-btn" onClick={() => { set(true); setTimeout(() => set(false), 4000); }}>{see ? tk(n) : 'ব্যালেন্স দেখুন'}</button>;
 }
 function Fresh({ o }: { o: Order }) {
   const left = useLeft(o.accept_by);
-  return <Link to={'/order/' + o.id} className="ring-now mb-4 flex items-center gap-4 rounded-2xl bg-holud p-4 text-[#191b3d]"><div className="min-w-0 flex-1"><b className="block text-xl">নতুন অর্ডার, {tk(o.items_total)}</b><span className="block truncate">{o.customer_name}, {o.area_name}</span></div><b className="text-3xl tabular-nums">{left > 0 ? mmss(left) : bd('0:00')}</b></Link>;
+  return <Link to={'/order/' + o.id} className="ring-now mb-4 flex items-center gap-4 rounded-2xl bg-brand-btn p-4 text-white"><div className="min-w-0 flex-1"><b className="block text-xl">নতুন অর্ডার, {tk(o.items_total)}</b><span className="block truncate">{o.customer_name}, {o.area_name}</span></div><b className="text-3xl tabular-nums">{left > 0 ? mmss(left) : bd('0:00')}</b></Link>;
 }
 
 export function SellerProducts() {
@@ -76,9 +83,9 @@ export function SellerWallet() {
   if (!d.data) return <><Head title="ওয়ালেট" />{d.error ? <Failed error={d.error} retry={d.reload} /> : <Loading />}</>;
   const c = settings.commission;
   return <><Head title="ওয়ালেট" />
-    <div className="fringe mb-8 rounded-t-2xl bg-[#23279a] p-5 text-white"><span className="opacity-90">ব্যালেন্স</span><b className="block text-4xl">{tk(d.data.w.balance)}</b><p className="mt-1 opacity-90">প্রতি ডেলিভারিতে কমিশন: {c.map((x, i) => `${x.upto ? tk(x.upto) + ' পর্যন্ত' : tk(c[i - 1]?.upto ?? 0) + ' এর বেশি হলে'} ${tk(x.fee)}`).join(', ')}। ব্যালেন্স {tk(settings.wallet_floor)} হলে অর্ডার বন্ধ হবে।</p></div>
+    <div className="mb-8 rounded-2xl bg-brand-btn p-5 text-white"><span className="opacity-90">ব্যালেন্স</span><b className="block text-4xl">{tk(d.data.w.balance)}</b><p className="mt-1 opacity-90">প্রতি ডেলিভারিতে কমিশন: {c.map((x, i) => `${x.upto ? tk(x.upto) + ' পর্যন্ত' : tk(c[i - 1]?.upto ?? 0) + ' এর বেশি হলে'} ${tk(x.fee)}`).join(', ')}। ব্যালেন্স {tk(settings.wallet_floor)} হলে অর্ডার বন্ধ হবে।</p></div>
     {me!.status === 'active' && <form className="card mb-5 space-y-4 p-4" onSubmit={(e) => { e.preventDefault(); act(async () => { await rpc('request_topup', { p_amount: Number(amount), p_trx: trx }); setAmount(''); setTrx(''); }, 'অনুরোধ গেছে, অ্যাডমিন মিলিয়ে দেখবে'); }}>
-      <h2 className="text-lg">টাকা যোগ করুন</h2>{settings.bkash_number ? <p>আগে বিকাশে এই নম্বরে <b>সেন্ড মানি</b> করুন: <b className="text-lg text-nil-ink">{bd(settings.bkash_number)}</b>। তারপর নিচে লিখুন।</p> : <p className="text-muted">অ্যাডমিন এখনো বিকাশ নম্বর দেয়নি।</p>}
+      <h2 className="text-lg">টাকা যোগ করুন</h2>{settings.bkash_number ? <p>আগে বিকাশে এই নম্বরে <b>সেন্ড মানি</b> করুন: <b className="text-lg text-brand-ink">{bd(settings.bkash_number)}</b>। তারপর নিচে লিখুন।</p> : <p className="text-muted">অ্যাডমিন এখনো বিকাশ নম্বর দেয়নি।</p>}
       {settings.bkash_number && <><div className="grid grid-cols-2 gap-3"><Field label="কত টাকা"><input className="input" inputMode="numeric" value={amount} onChange={(e) => setAmount(digits(e.target.value).slice(0, 5))} /></Field><Field label="TrxID"><input className="input uppercase" value={trx} maxLength={20} autoComplete="off" onChange={(e) => setTrx(e.target.value)} /></Field></div><Go busy={busy} className="btn-main w-full" disabled={!amount || trx.trim().length < 6}>অনুরোধ পাঠান</Go></>}</form>}
     {d.data.top.map((t) => <div key={t.id} className="mb-2 flex justify-between rounded-xl bg-warn-soft px-4 py-3"><span>{tk(t.amount)}, {t.trx_id}</span><b>{t.status === 'pending' ? 'দেখা হচ্ছে' : 'মেলেনি'}</b></div>)}
     <h2 className="mb-2 mt-5 text-lg">লেনদেন</h2>{!d.data.tx.length ? <p className="text-muted">এখনো কোনো লেনদেন নেই।</p> : <div className="card divide-y divide-line">{d.data.tx.map((t) => <div key={t.id} className="flex items-center justify-between gap-3 p-4"><div><span className="block font-medium">{t.kind === 'commission' ? `কমিশন, অর্ডার #${bd(t.order_id!)}` : t.kind === 'topup' ? 'টাকা যোগ' : t.note}</span><span className="text-muted">{day(t.created_at)}</span></div><b className={t.amount > 0 ? 'text-good' : ''}>{t.amount > 0 ? '+' : ''}{tk(t.amount)}</b></div>)}</div>}

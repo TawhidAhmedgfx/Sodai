@@ -3,11 +3,19 @@
 @import 'leaflet/dist/leaflet.css';
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* নীল (indigo) carries the app, হলুদ (turmeric) marks the one thing to do next */
-:root { --nil:#23279a; --nil-ink:#23279a; --nil-soft:#e8e9fb; --holud:#ffc52e; --bg:#f2f3fa; --card:#fff; --ink:#191b3d; --muted:#5f638a; --line:#dcdff0; --good:#0f7a57; --good-soft:#dff3ea; --bad:#c22f2c; --bad-soft:#fbe5e3; --warn-soft:#fff2cf; }
-.dark { --nil:#4046c9; --nil-ink:#a9aeff; --nil-soft:#292c5c; --holud:#ffc52e; --bg:#111228; --card:#1a1c39; --ink:#eceeff; --muted:#a3a7d0; --line:#30335f; --good:#54cfa1; --good-soft:#17372f; --bad:#ff8d86; --bad-soft:#44222b; --warn-soft:#41371d; color-scheme: dark; }
+/* Two colours per role: the role's own colour and white. "brand" is the exact brand colour for bars and
+   pictures, "brand-btn" is dark enough for white text on buttons, "brand-ink" is for coloured text. */
+:root { --brand:#059669; --brand-btn:#047857; --brand-ink:#047857; --brand-soft:#e6f5ef;
+  --bg:#f7f8f9; --card:#fff; --ink:#1e293b; --muted:#566273; --line:#e4e8ec; --good:#047857; --good-soft:#e0f4ea; --bad:#c62828; --bad-soft:#fdeaea; --warn:#8a5200; --warn-soft:#fff3d6; }
+[data-role=seller] { --brand:#2563eb; --brand-btn:#2563eb; --brand-ink:#1d4ed8; --brand-soft:#e9f0fe; }
+[data-role=rider] { --brand:#ea580c; --brand-btn:#c2410c; --brand-ink:#b93d0b; --brand-soft:#feeee5; }
+[data-role=admin] { --brand:#7c3aed; --brand-btn:#7c3aed; --brand-ink:#6d28d9; --brand-soft:#f1ebfe; }
+.dark { --brand-ink:#5ad6a8; --brand-soft:#12332a; --bg:#0f1214; --card:#191d20; --ink:#f1f4f6; --muted:#a3adb5; --line:#2b3136; --good:#5ad6a8; --good-soft:#12332a; --bad:#ff9a94; --bad-soft:#3d1f21; --warn:#ffd27a; --warn-soft:#382c14; color-scheme:dark; }
+.dark[data-role=seller] { --brand-ink:#93b7ff; --brand-soft:#1a2a4d; }
+.dark[data-role=rider] { --brand-ink:#ffa578; --brand-soft:#40220f; }
+.dark[data-role=admin] { --brand-ink:#a78bfa; --brand-soft:#26203a; --bg:#09090b; --card:#18181b; --ink:#fafafa; --muted:#a1a1aa; --line:#2e2e33; }
 @theme inline {
-  --color-nil:var(--nil); --color-nil-ink:var(--nil-ink); --color-nil-soft:var(--nil-soft); --color-holud:var(--holud); --color-bg:var(--bg); --color-card:var(--card); --color-ink:var(--ink); --color-muted:var(--muted); --color-line:var(--line); --color-good:var(--good); --color-good-soft:var(--good-soft); --color-bad:var(--bad); --color-bad-soft:var(--bad-soft); --color-warn-soft:var(--warn-soft);
+  --color-brand:var(--brand); --color-brand-btn:var(--brand-btn); --color-brand-ink:var(--brand-ink); --color-brand-soft:var(--brand-soft); --color-warn:var(--warn); --color-bg:var(--bg); --color-card:var(--card); --color-ink:var(--ink); --color-muted:var(--muted); --color-line:var(--line); --color-good:var(--good); --color-good-soft:var(--good-soft); --color-bad:var(--bad); --color-bad-soft:var(--bad-soft); --color-warn-soft:var(--warn-soft);
   --font-sans:'Anek Bangla Variable', system-ui, sans-serif;
 }
 @layer base {
@@ -15,27 +23,34 @@
   body { background:var(--bg); color:var(--ink); font-family:var(--font-sans); line-height:1.45; overscroll-behavior-y:none; }
   button { cursor:pointer; } button:disabled { cursor:not-allowed; }
   h1,h2,h3 { font-weight:700; line-height:1.25; text-wrap:balance; }
-  :focus-visible { outline:3px solid var(--holud); outline-offset:2px; }
+  :focus-visible { outline:3px solid var(--brand-ink); outline-offset:2px; }
   ::placeholder { color:var(--muted); opacity:.75; }
 }
 @layer components {
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:3rem; padding:.55rem 1.1rem; border-radius:.75rem; font-weight:650; font-size:1.0625rem; transition:transform .1s, opacity .15s; }
   .btn:active:not(:disabled) { transform:scale(.98); } .btn:disabled { opacity:.5; }
-  .btn-main { background:var(--holud); color:#191b3d; } .btn-nil { background:var(--nil); color:#fff; }
+  .btn-main, .btn-on { background:var(--brand-btn); color:#fff; }
   .btn-line { border:1.5px solid var(--line); background:var(--card); color:var(--ink); } .btn-bad { background:var(--bad-soft); color:var(--bad); }
   .btn-sm { min-height:2.5rem; padding:.3rem .8rem; font-size:.95rem; border-radius:.6rem; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:1rem; }
   .input { width:100%; min-height:3rem; padding:.55rem .85rem; border-radius:.65rem; border:1.5px solid var(--line); background:var(--card); color:var(--ink); font-size:1.0625rem; }
-  .input:focus { outline:none; border-color:var(--nil-ink); }
+  .input:focus { outline:none; border-color:var(--brand-ink); }
   .chip { display:inline-flex; align-items:center; gap:.3rem; padding:.1rem .6rem; border-radius:.4rem; font-size:.875rem; font-weight:600; white-space:nowrap; }
-  /* The fringe that hangs from a rickshaw hood */
-  .fringe { position:relative; } .fringe::after { content:''; position:absolute; left:0; right:0; top:100%; height:11px; z-index:1; background:radial-gradient(circle at 11px 0, var(--holud) 10.5px, transparent 11px) 0 0/22px 11px repeat-x; }
 }
-:root { --st:var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sb:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+:root { --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px); }
+/* In the Android app MainActivity keeps the page clear of the system bars */
+.in-app { --st:0px; --sb:0px; }
 .safe-t { padding-top:var(--st); } .safe-b { padding-bottom:var(--sb); } .safe-m { margin-top:var(--st); }
 .no-bar { scrollbar-width:none; } .no-bar::-webkit-scrollbar { display:none; }
-.leaflet-container { font:inherit; z-index:0; } .dark .leaflet-tile { filter:brightness(.7) invert(1) contrast(.9) hue-rotate(200deg) saturate(.4) brightness(.9); }
+.leaflet-container { font:inherit; z-index:0; } .dark .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); }
 .pin { display:grid; place-items:center; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 6px #0005; color:#fff; }
 @keyframes sheet { from { transform:translateY(24px); opacity:0; } } .sheet { animation:sheet .18s ease-out; }
-@keyframes ring { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--holud) 70%,transparent); } 60% { box-shadow:0 0 0 9px transparent; } } .ring-now { animation:ring 1.6s infinite; }
+@keyframes ring { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 60%,transparent); } 60% { box-shadow:0 0 0 9px transparent; } } .ring-now { animation:ring 1.6s infinite; }
+/* Opening: the bag lands, its handles are drawn, the greens pop up */
+@keyframes bag-in { 0% { transform:translateY(46px) scale(.82); opacity:0; } 60% { transform:translateY(-7px) scale(1.03); opacity:1; } 100% { transform:none; } }
+@keyframes bag-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes bag-leaf { from { transform:translateY(95px); } 70% { transform:translateY(-8px); } to { transform:none; } }
+@keyframes dot { 0%,60%,100% { opacity:.35; } 30% { opacity:1; } }
+.bag-anim { animation:bag-in .5s cubic-bezier(.2,.8,.3,1) both; } .bag-anim .bag-handle { stroke-dasharray:1; animation:bag-draw .45s .3s ease-out both; } .bag-anim .bag-leaf { animation:bag-leaf .45s .5s cubic-bezier(.3,.9,.4,1) both; }
+.dots i { animation:dot 1.2s infinite; } .dots i:nth-child(2) { animation-delay:.2s; } .dots i:nth-child(3) { animation-delay:.4s; }
 @media (prefers-reduced-motion:reduce) { *,::before,::after { animation:none !important; transition:none !important; } }

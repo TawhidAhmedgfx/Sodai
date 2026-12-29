@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { sb, rows, rpc } from './api';
-import { forgetDevice, isApp, keepAwake } from './native';
+import { forgetDevice, isApp, keepAwake, paintBars } from './native';
 import { toast, closeTop } from '../ui/kit';
 import type { Area, Category, Note, Profile, Rider, Settings, Shop } from './types';
 
@@ -35,15 +35,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [error, setError] = useState('');
   const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true }; } });
+  // The colours follow the account. Until it is loaded they stay as they were last time.
+  const role = mine ? mine.me?.role ?? 'customer' : document.documentElement.dataset.role ?? 'customer';
   const sound = useRef(true); sound.current = prefs.sound;
 
   useEffect(() => {
     localStorage.setItem('sodai-prefs', JSON.stringify(prefs));
     document.documentElement.style.fontSize = prefs.size + 'px';
     const mq = matchMedia('(prefers-color-scheme: dark)');
-    const set = () => document.documentElement.classList.toggle('dark', prefs.theme === 'dark' || (prefs.theme === 'auto' && mq.matches));
+    const set = () => { document.documentElement.classList.toggle('dark', prefs.theme === 'dark' || (prefs.theme === 'auto' && (role === 'admin' || mq.matches))); paintBars(); };
+    document.documentElement.dataset.role = role; localStorage.setItem('sodai-role', role);
     set(); mq.addEventListener('change', set); return () => mq.removeEventListener('change', set);
-  }, [prefs]);
+  }, [prefs, role]);
 
   useEffect(() => {
     sb.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null));
@@ -54,8 +57,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     if (uid === undefined) return;
     try {
-      const [s, a, c] = await Promise.all([
-        rows<Settings>(sb.from('app_settings').select().single()), rows<Area[]>(sb.from('areas').select().order('id')), rows<Category[]>(sb.from('categories').select().order('sort')),
+      const [s, a, c, near] = await Promise.all([
+        rows<Settings>(sb.from('app_settings').select().single()), rows<Area[]>(sb.from('areas').select().order('id')), rows<Category[]>(sb.from('categories').select().order('sort')), rows<{ area_id: number; bazar_id: number }[]>(sb.from('area_bazars').select().order('rank')),
       ]);
       let m = { me: null as Profile | null, shop: null as Shop | null, rider: null as Rider | null, open: 0 };
       if (uid) {
@@ -68,7 +71,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ]);
         m = { me, shop, rider, open };
       }
-      setBase({ settings: s, areas: a, cats: c }); setMine(m); setError('');
+      const of = new Map<number, number[]>(); for (const n of near) of.set(n.area_id, [...(of.get(n.area_id) ?? []), n.bazar_id]);
+      setBase({ settings: s, cats: c, areas: a.map((x) => ({ ...x, bazars: x.kind === 'bazar' ? [x.id, ...(of.get(x.id) ?? [])] : of.get(x.id) ?? [] })) }); setMine(m); setError('');
     } catch (e) { setError((e as Error).message); }
   }, [uid]);
   useEffect(() => { setMine(null); load(); }, [load]);

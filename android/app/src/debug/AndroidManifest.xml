@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><!-- Test builds talk to a private server on the same machine --><application android:usesCleartextTraffic="true" /></manifest>

@@ -1,9 +1,9 @@
-// Full order test against the live database. Makes test accounts (01900000xxx) that must be deleted afterwards.
-// Run: node tests/api.test.mjs TESTADMINCODE
+// Full order test. Runs only on the private test database (see tools/test-db.sh), never on the live one.
+// Run: bash tools/test-db.sh && TEST_PIN=... SB_KEY=... node tests/api.test.mjs TESTADMIN1
 import { createClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-const env = Object.fromEntries(fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => l.split(/=(.*)/)));
+const env = { VITE_SUPABASE_URL: process.env.SB_URL ?? 'http://127.0.0.1:54321', VITE_SUPABASE_KEY: process.env.SB_KEY };
+assert.match(env.VITE_SUPABASE_URL, /127\.0\.0\.1/, 'not on the live database');
 const mk = () => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: WebSocket } });
 const call = async (c, body) => { const { data, error } = await c.functions.invoke('account', { body }); if (error) throw error; return data; };
 const rpc = async (c, f, a = {}) => { const { data, error } = await c.rpc(f, a); if (error) throw new Error(error.message); return data; };
@@ -14,7 +14,7 @@ const reg = async (form, pin = PIN) => { const c = mk(); const r = await call(c,
 
 const pub = mk();
 const { data: areas } = await pub.from('areas').select(); const { data: cats } = await pub.from('categories').select();
-const A = areas.find((a) => a.name.includes('বনগ্রাম')).id, B = areas[0].id, cat = (x) => cats.find((c) => c.name.includes(x)).id;
+const A = areas.find((a) => a.name === 'দক্ষিণ বনগ্রাম').id, B = areas.find((a) => a.name === 'বেড়া বাজার').id, cat = (x) => cats.find((c) => c.name.includes(x)).id;
 const admin = await reg({ role: 'admin', name: 'Test Admin', phone: '01900000001', admin_code: process.argv[2] }); ok('admin with code');
 await fails('admin code works once', reg({ role: 'admin', name: 'Bad Admin', phone: '01900000009', admin_code: process.argv[2] }), /কোড/);
 const cust = await reg({ role: 'customer', name: 'টেস্ট কাস্টমার', phone: '01900000002', area_id: A, address: 'স্কুলের পাশে', local_name: 'মিলন' });
@@ -34,6 +34,7 @@ const add = (o) => seller.from('products').insert({ shop_id: S, category_id: cat
 const rice = (await add({ name: 'মিনিকেট চাল' })).data; assert.ok(rice);
 const search = async (q) => (await rpc(pub, 'search_products', { q })).map((x) => x.name);
 assert.deepEqual(await search('চাল'), []); ok('pending shop is hidden');
+await admin.from('app_settings').update({ wallet_enabled: true }).eq('id', true); // the free phase is tested at the end
 await fails('pending seller cannot top up', rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'ABC12345' }), /অনুমোদন/);
 for (const u of [S, R, R2]) await rpc(admin, 'admin_set_status', { p_user: u, p_status: 'active' }); ok('approved');
 for (const q of ['চাল', 'chal', 'rice', 'cha', 'মিনি', 'CHAL']) assert.ok((await search(q)).includes('মিনিকেট চাল'), q); ok('search in Bangla, Banglish, English, partial');
@@ -113,6 +114,31 @@ await fails('banned device', reg({ role: 'customer', name: 'New Name', phone: '0
 await rpc(admin, 'admin_set_status', { p_user: S, p_status: 'active' }); assert.ok((await call(mk(), { action: 'login', phone: '01900000004', pin: PIN })).session); ok('unban');
 await fails('customer cannot reset PIN', call(cust, { action: 'reset_pin', user_id: S }), /অনুমতি/);
 const np = await call(admin, { action: 'reset_pin', user_id: C }); assert.match(np.pin, /^\d{6}$/); assert.ok((await call(mk(), { action: 'login', phone: '01900000002', pin: np.pin })).session); ok('admin resets PIN');
+// ===== 1.1: places and the free phase =====
+const far = areas.find((a) => a.name === 'যদুপুর' && a.union_name === 'মাশুমদিয়া').id, idOf = (n) => areas.find((a) => a.name === n).id;
+await seller.from('shops').update({ is_open: true }).eq('id', S);
+await fails('no fare yet: a pin is needed', place(cust, { p_area: far }), /ম্যাপে/);
+const c1 = await reg({ role: 'customer', name: 'নতুন কাস্টমার', phone: '01900000010', area_id: far, address: 'মসজিদের পাশে' });
+const byPin = await place(c1, { p_area: far, p_lat: 24.0, p_lng: 89.65 }); assert.ok((await rpc(c1, 'get_order', { o: byPin })).fare > 100); await rpc(c1, 'cancel_order', { o: byPin }); ok('with a pin the distance makes the fare');
+await admin.from('app_settings').update({ wallet_enabled: false }).eq('id', true); await rpc(admin, 'admin_adjust_wallet', { p_shop: S, p_amount: -500, p_note: 'test' });
+const bal = (await seller.from('wallets').select().single()).data.balance; assert.ok(bal < -50);
+const o4 = await place(c1, { p_area: A }); await rpc(seller, 'accept_order', { o: o4 }); await rpc(seller, 'mark_ready', { o: o4 });
+// this rider only picked C&B Bazar: he is not called for a shop in Bera Bazar until he adds that bazar
+const r3 = await reg({ role: 'rider', name: 'রাইডার তিন', phone: '01900000011', area_id: B, nid: '1234567899', areas: [idOf('সিএন্ডবি বাজার')] }); await rpc(admin, 'admin_set_status', { p_user: await uid(r3), p_status: 'active' }); await rpc(r3, 'set_online', { p_on: true });
+await rpc(rider, 'set_online', { p_on: false }); await rpc(rider2, 'set_online', { p_on: false }); assert.equal(await rpc(seller, 'call_riders', { o: o4 }), 0); await fails('rider of another bazar', rpc(r3, 'answer_offer', { o: o4, p_yes: true }), /খালি নেই/);
+await rpc(r3, 'set_rider_areas', { p_areas: [B] }); assert.equal((await rpc(r3, 'rider_offers')).length, 1); await rpc(r3, 'answer_offer', { o: o4, p_yes: true }); ok('riders are matched by bazar');
+await rpc(r3, 'tick_handover', { o: o4 }); await rpc(seller, 'tick_handover', { o: o4 }); assert.equal(await rpc(r3, 'complete_delivery', { o: o4, p_code: (await rpc(c1, 'get_order', { o: o4 })).code }), true);
+assert.equal((await seller.from('wallets').select().single()).data.balance, bal); assert.equal((await rpc(seller, 'get_order', { o: o4 })).commission, 0); ok('free phase: no commission, no limit'); await fails('free phase: no top up', rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'FREE123456' }), /ফ্রি/);
+const s2 = await reg({ role: 'seller', name: 'দুই সেলার', phone: '01900000012', area_id: idOf('সিএন্ডবি বাজার'), shop_name: 'সিএন্ডবি স্টোর', category_id: cat('মুদি'), nid: '1234567888' }); const S2 = await uid(s2); await rpc(admin, 'admin_set_status', { p_user: S2, p_status: 'active' });
+await s2.from('products').insert({ shop_id: S2, category_id: cat('চাল'), unit: '১ কেজি', price: 10, name: 'মোটা চাল' }); await s2.from('shops').update({ is_open: true }).eq('id', S2);
+const first = async (near) => (await rpc(pub, 'search_products', { q: 'চাল', near }))[0].shop_name; assert.equal(await first(A), 'টেস্ট স্টোর'); assert.equal(await first(idOf('সানিলা')), 'সিএন্ডবি স্টোর'); ok('shops of the nearest bazar come first');
+const save = (c, p) => rpc(c, 'admin_save_place', { p }); await fails('customer cannot edit places', save(cust, { name: 'xx', kind: 'para' }), /অনুমতি/); await fails('seller cannot write places', seller.from('areas').insert({ name: 'zz', kind: 'para' }));
+const np1 = await save(admin, { name: 'নতুন পাড়া টেস্ট', kind: 'para', union_name: 'বেড়া পৌরসভা', fare: 25, aliases: ['notun test'], bazars: [idOf('বেড়া বাজার'), idOf('সিএন্ডবি বাজার')], verified: true });
+assert.deepEqual((await pub.from('area_bazars').select().eq('area_id', np1).order('rank')).data.map((x) => x.bazar_id), [idOf('বেড়া বাজার'), idOf('সিএন্ডবি বাজার')]); await fails('same name twice', save(admin, { name: 'নতুন পাড়া টেস্ট', kind: 'para', union_name: 'বেড়া পৌরসভা' }), /আছে/);
+await fails('a used bazar stays a bazar', save(admin, { id: B, name: 'বেড়া বাজার', kind: 'village', union_name: 'বেড়া পৌরসভা' }), /বাজার/);
+await c1.from('profiles').update({ area_id: np1 }).eq('id', await uid(c1)); await rpc(admin, 'admin_merge_places', { p_from: np1, p_to: A });
+assert.equal((await c1.from('profiles').select().single()).data.area_id, A); const merged = (await pub.from('areas').select().eq('id', A).single()).data; assert.ok(merged.aliases.includes('নতুন পাড়া টেস্ট') && merged.fare === 20); ok('merge moves people and keeps the old name findable');
+await fails('customer cannot merge', rpc(cust, 'admin_merge_places', { p_from: A, p_to: B }), /অনুমতি/);
 for (let i = 0; i < 7; i++) await call(mk(), { action: 'login', phone: '01900000003', pin: '999888' });
 await fails('lock after wrong PINs', call(mk(), { action: 'login', phone: '01900000003', pin: PIN }), /১৫ মিনিট/);
 console.log(JSON.stringify(await rpc(admin, 'admin_stats')));

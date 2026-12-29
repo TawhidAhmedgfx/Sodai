@@ -36,14 +36,14 @@ function Now({ o, role }: { o: OrderFull; role: string }) {
     : <p className="rounded-xl bg-bad-soft px-4 py-3 text-bad"><b>{statusText[o.status]}</b>{o.close_reason && <span className="block">{o.close_reason}</span>}</p>;
   const s = o.status === 'placed' ? accept : left, late = s < 0;
   const text = o.status === 'placed' ? (late ? 'সময় শেষ, একটু অপেক্ষা করুন' : role === 'seller' ? 'এর মধ্যে গ্রহণ করুন' : 'দোকান সাড়া দেওয়ার সময়') : late ? 'দেরি হয়ে গেছে' : 'এর মধ্যে পৌঁছানোর কথা';
-  return <div className={`flex items-center justify-between rounded-2xl px-5 py-3 ${late ? 'bg-bad-soft text-bad' : 'bg-nil-soft'}`}><span className="text-lg font-medium">{text}</span><b className="text-3xl tabular-nums">{late && o.status !== 'placed' ? '+' : ''}{late && o.status === 'placed' ? bd('0:00') : mmss(s)}</b></div>;
+  return <div className={`flex items-center justify-between rounded-2xl px-5 py-3 ${late ? 'bg-bad-soft text-bad' : 'bg-brand-soft'}`}><span className="text-lg font-medium">{text}</span><b className="text-3xl tabular-nums">{late && o.status !== 'placed' ? '+' : ''}{late && o.status === 'placed' ? bd('0:00') : mmss(s)}</b></div>;
 }
 
 function CustomerWork({ o }: { o: OrderFull }) {
   const { act, busy } = useAct(), go = useNavigate();
   const other = ['rejected', 'expired', 'cancelled'].includes(o.status);
   return <>
-    {o.code && ['assigned', 'picked'].includes(o.status) && <div className="fringe mb-6 rounded-t-2xl bg-[#23279a] p-5 text-center text-white"><p>জিনিস বুঝে পেয়ে রাইডারকে এই কোড বলুন</p><b className="mt-1 block pl-[.35em] text-5xl tracking-[.35em]">{bd(o.code)}</b></div>}
+    {o.code && ['assigned', 'picked'].includes(o.status) && <div className="mb-6 rounded-2xl bg-brand-btn p-5 text-center text-white"><p>জিনিস বুঝে পেয়ে রাইডারকে এই কোড বলুন</p><b className="mt-1 block pl-[.35em] text-5xl tracking-[.35em]">{bd(o.code)}</b></div>}
     {['placed', 'accepted'].includes(o.status) && <Go busy={busy} className="btn-bad w-full" onClick={async () => { const w = await askReason('অর্ডার বাতিল করবেন?', custNo, 'বাতিল করুন'); if (w) act(() => rpc('cancel_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); }}>অর্ডার বাতিল করুন</Go>}
     {o.closed_at && <div className="grid gap-3">
       {other && <Link to={'/?q=' + encodeURIComponent(o.items[0].name)} className="btn btn-main">অন্য দোকানে খুঁজুন</Link>}
@@ -55,7 +55,7 @@ function SellerWork({ o }: { o: OrderFull }) {
   const { act, busy } = useAct(), { settings } = useApp(), [mins, setMins] = useState<number | null>(null), [pick, setPick] = useState(false);
   const no = <Go busy={busy} className="btn-bad" onClick={async () => { const w = await askReason('অর্ডার নেবেন না?', sellerNo, 'বাতিল করুন', 'কাস্টমার কারণটা দেখতে পাবে।'); if (w) act(() => rpc('reject_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); }}>নেব না</Go>;
   const m = mins ?? settings.delivery_minutes, waiting = useLeft(o.status === 'ready' ? o.called_at : null);
-  if (o.status === 'placed') return <div className="card p-4"><p className="mb-2 font-semibold">কত মিনিটে পৌঁছে দিতে পারবেন?</p><div className="mb-4 flex flex-wrap gap-2">{[...new Set([30, 45, 60, 90, settings.delivery_minutes])].sort((a, b) => a - b).map((x) => <button key={x} aria-pressed={x === m} className={`btn btn-sm ${x === m ? 'btn-nil' : 'btn-line'}`} onClick={() => setMins(x)}>{bn(x)} মিনিট</button>)}</div>
+  if (o.status === 'placed') return <div className="card p-4"><p className="mb-2 font-semibold">কত মিনিটে পৌঁছে দিতে পারবেন?</p><div className="mb-4 flex flex-wrap gap-2">{[...new Set([30, 45, 60, 90, settings.delivery_minutes])].sort((a, b) => a - b).map((x) => <button key={x} aria-pressed={x === m} className={`btn btn-sm ${x === m ? 'btn-on' : 'btn-line'}`} onClick={() => setMins(x)}>{bn(x)} মিনিট</button>)}</div>
     <div className="grid grid-cols-[1fr_2fr] gap-3">{no}<Go busy={busy} onClick={() => act(() => rpc('accept_order', { o: o.id, p_minutes: m }), 'অর্ডার গ্রহণ করেছেন')}>গ্রহণ করুন</Go></div></div>;
   if (o.status === 'accepted') return <div className="grid grid-cols-[1fr_2fr] gap-3">{no}<Go busy={busy} onClick={() => act(() => rpc('mark_ready', { o: o.id }), 'এখন রাইডার ডাকুন')}><Check />প্যাকিং শেষ, রেডি</Go></div>;
   if (o.status === 'ready') return <div className="card space-y-3 p-4">
@@ -117,7 +117,7 @@ function Track({ o }: { o: OrderFull }) {
 }
 function Bill({ o, role }: { o: OrderFull; role: string }) {
   return <div className="card p-4"><div className="mb-3 space-y-2.5">{o.items.map((i) => <div key={i.id} className="flex items-center gap-3"><Photo src={i.photo} alt={i.name} className="size-11 shrink-0" /><div className="min-w-0 flex-1"><span className="block font-medium">{i.name}</span><span className="text-muted">{i.unit} × {bn(i.qty)}</span></div><span>{tk(i.price * i.qty)}</span></div>)}</div>
-    <div className="space-y-1 border-t border-line pt-3"><Line a="পণ্যের দাম" b={tk(o.items_total)} /><Line a="রিকশা ভাড়া" b={tk(o.fare)} /><div className="text-lg font-bold"><Line a="মোট নগদ" b={tk(o.items_total + o.fare)} /></div>{(role === 'seller' || role === 'admin') && <div className="text-muted"><Line a="Sodai কমিশন (ওয়ালেট থেকে)" b={tk(o.commission)} /></div>}</div></div>;
+    <div className="space-y-1 border-t border-line pt-3"><Line a="পণ্যের দাম" b={tk(o.items_total)} /><Line a="রিকশা ভাড়া" b={tk(o.fare)} /><div className="text-lg font-bold"><Line a="মোট নগদ" b={tk(o.items_total + o.fare)} /></div>{o.commission > 0 && (role === 'seller' || role === 'admin') && <div className="text-muted"><Line a="Sodai কমিশন (ওয়ালেট থেকে)" b={tk(o.commission)} /></div>}</div></div>;
 }
 function Steps({ o }: { o: OrderFull }) {
   const s: [string, string | null][] = [['অর্ডার হয়েছে', o.created_at], ['দোকান গ্রহণ করেছে', o.accepted_at], ['প্যাকিং শেষ', o.ready_at], ['রাইডার ঠিক হয়েছে', o.assigned_at], ['রওনা হয়েছে', o.picked_at], ['পৌঁছে গেছে', o.delivered_at], ['দোকান টাকা পেয়েছে', o.cash_settled_at]];

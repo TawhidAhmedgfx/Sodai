@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
@@ -44,7 +45,7 @@ public class BackgroundPlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         String url = call.getString("url", ""), key = call.getString("key", ""), token = call.getString("token", "");
-        if (!url.startsWith("https://") || token.isEmpty()) { call.reject("bad settings"); return; }
+        if (!(url.startsWith("https://") || BuildConfig.DEBUG) || token.isEmpty()) { call.reject("bad settings"); return; }
         getContext().getSharedPreferences("news", Context.MODE_PRIVATE).edit().putString("url", url).putString("key", key).putString("token", token)
             .putBoolean("location", call.getBoolean("location", false)).putString("text", call.getString("text", "")).apply();
         try {
@@ -89,5 +90,15 @@ public class BackgroundPlugin extends Plugin {
     public void askBattery(PluginCall call) {
         try { getActivity().startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()))); } catch (Exception ignored) { }
         call.resolve();
+    }
+
+    @PluginMethod
+    public void setBars(PluginCall call) {
+        try {
+            int top = Color.parseColor(call.getString("top", "")), bottom = Color.parseColor(call.getString("bottom", ""));
+            boolean lightTop = call.getBoolean("lightTop", true), lightBottom = call.getBoolean("lightBottom", true);
+            getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).setBars(top, bottom, lightTop, lightBottom));
+            call.resolve();
+        } catch (IllegalArgumentException e) { call.reject("bad colour"); }
     }
 }

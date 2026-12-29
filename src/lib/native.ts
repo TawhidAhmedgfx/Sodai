@@ -9,10 +9,23 @@ interface Background {
   info(): Promise<{ deviceId: string; versionCode: number; batteryFree: boolean; notifications: boolean }>;
   askNotifications(): Promise<{ granted: boolean }>;
   askBattery(): Promise<void>;
+  setBars(o: { top: string; bottom: string; lightTop: boolean; lightBottom: boolean }): Promise<void>;
   addListener(e: 'open', f: (d: { path: string }) => void): Promise<PluginListenerHandle>;
 }
 export const Bg = registerPlugin<Background>('SodaiBackground');
 export const isApp = Capacitor.isNativePlatform();
+
+if (isApp) document.documentElement.classList.add('in-app');
+/** Gives the strips behind the status bar and the gesture bar the colour of what is next to them */
+export function paintBars() {
+  if (!isApp) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const colour = (e: Element | null) => (getComputedStyle(e ?? document.body).backgroundColor.match(/[\d.]+/g) ?? ['255', '255', '255']).slice(0, 3).map(Number);
+    const hex = (c: number[]) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join(''), dark = (c: number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 150;
+    const bars = document.querySelectorAll('[data-bar]'), t = colour(bars[bars.length - 1] ?? null), b = colour(document.querySelector('[data-nav]') ?? bars[bars.length - 1] ?? null);
+    Bg.setBars({ top: hex(t), bottom: hex(b), lightTop: dark(t), lightBottom: dark(b) }).catch(() => {});
+  }));
+}
 
 const stored = (k: string, make: () => string) => { let v = localStorage.getItem(k); if (!v) localStorage.setItem(k, (v = make())); return v; };
 const random = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');

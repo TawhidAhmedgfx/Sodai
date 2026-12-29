@@ -3,12 +3,10 @@ import L from 'leaflet';
 import * as I from 'lucide-react';
 import type { Order } from '../lib/types';
 
-export const Logo = ({ className = '' }) => <img src="/icon.svg" alt="" className={className} />;
-
 /** Side view of a rickshaw, facing right */
 export const Rickshaw = ({ className = '' }) => (
   <svg viewBox="0 0 84 54" className={className} aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M8 30C6 12 16 4 32 6l4 10H22l-2 14z" fill="var(--holud)" stroke="currentColor" strokeWidth="2.5" />
+    <path d="M8 30C6 12 16 4 32 6l4 10H22l-2 14z" fill="var(--brand)" stroke="currentColor" strokeWidth="2.5" />
     <path d="M8 30h28v7H12z" fill="var(--bad)" stroke="currentColor" strokeWidth="2.5" />
     <path d="M36 37h14l10-17 8 21M50 37l-4-14h-6M58 14h7l-5 6" stroke="currentColor" strokeWidth="2.5" />
     <circle cx="22" cy="42" r="9.5" fill="var(--card)" stroke="currentColor" strokeWidth="2.5" /><circle cx="68" cy="42" r="9.5" fill="var(--card)" stroke="currentColor" strokeWidth="2.5" />
@@ -26,9 +24,9 @@ export function Road({ o }: { o: Order }) {
   return (
     <div className="px-1" aria-hidden="true">
       <div className="relative h-16">
-        <I.Store className="absolute left-0 top-3 size-8 text-nil-ink" /><I.House className="absolute right-0 top-3 size-8 text-nil-ink" />
+        <I.Store className="absolute left-0 top-3 size-8 text-brand-ink" /><I.House className="absolute right-0 top-3 size-8 text-brand-ink" />
         <div className="absolute inset-x-10 bottom-2.5 h-3 overflow-hidden rounded-full bg-muted/25">
-          <div className="h-full rounded-full bg-nil transition-[width] duration-700" style={{ width: `${at * 100}%` }} />
+          <div className="h-full rounded-full bg-brand-btn transition-[width] duration-700" style={{ width: `${at * 100}%` }} />
           <div className="absolute inset-x-1 top-[5px] h-[2px] bg-[repeating-linear-gradient(90deg,var(--card)_0_10px,transparent_10px_20px)]" />
         </div>
         <div className="absolute inset-x-10 top-0"><div className="absolute top-0 transition-[left] duration-700" style={{ left: `calc(${at} * (100% - 4.5rem))` }}><Rickshaw className="w-[4.5rem] text-ink" /></div></div>
@@ -41,7 +39,7 @@ export interface Pin { id: string; lat: number; lng: number; kind: 'shop' | 'hom
 const pinSvg = {
   shop: '<path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/>', home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', rider: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-9h5l4 9M9 8H6"/>',
 };
-const colour = { shop: '#23279a', home: '#0f7a57', rider: '#c22f2c' };
+const colour = { shop: '#2563eb', home: '#047857', rider: '#c2410c' }; // same as the role colours
 /** Leaflet map with OpenStreetMap pictures */
 export function MapView({ pins, className = 'h-64' }: { pins: Pin[]; className?: string }) {
   const box = useRef<HTMLDivElement>(null), map = useRef<L.Map>(null), marks = useRef(new Map<string, L.Marker>()), fitted = useRef('');

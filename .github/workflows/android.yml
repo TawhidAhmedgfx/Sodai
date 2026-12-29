@@ -9,7 +9,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { api: [33, 35] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,12 +22,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleRelease assembleDebug --console=plain
+      - run: cd android && chmod +x gradlew && ./gradlew assembleRelease --console=plain
       - uses: actions/upload-artifact@v4
+        if: matrix.api == 33
         with: { name: apk, path: android/app/build/outputs/apk/release/app-release-unsigned.apk }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: pip install websocket-client
-        if: contains(github.event.head_commit.message, '[phone]')
       # The release build itself, signed the same way as the real one but with a throwaway key
       - run: |
           B=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
@@ -34,19 +36,30 @@ jobs:
           $B/apksigner sign --ks t.jks --ks-pass pass:throwaway --out old.apk al.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash tests/install.sh
+          script: bash tests/install.sh ${{ matrix.api }}
+      # A private server and a test build that talks only to it: nothing here touches the live database
+      - name: Private server
+        if: contains(github.event.head_commit.message, '[phone]')
+        run: |
+          pip install websocket-client
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          npx --yes supabase start -x studio,imgproxy,vector,logflare,mailpit,supavisor,postgres-meta | grep -iE "started|error" || true
+          bash tools/test-db.sh 2>&1 | tail -1
+          KEY=$(grep SUPABASE_KEY .env.test | cut -d= -f2)
+          SB_KEY=$KEY TEST_PIN=482915 node tests/api.test.mjs TESTADMIN1 | tail -1
+          npx vite build --mode test && npx cap sync android && cd android && ./gradlew assembleDebug --console=plain -q
       - uses: reactivecircus/android-emulator-runner@v2
         if: contains(github.event.head_commit.message, '[phone]')
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           script: python3 tests/phone.py
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: phone, path: phone-out }
+        with: { name: 'phone-${{ matrix.api }}', path: phone-out }

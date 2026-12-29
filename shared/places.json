@@ -1,0 +1,2797 @@
+[
+{
+"name": "বেড়া বাজার",
+"name_en": "Bera Bazar",
+"aliases": [
+"bera bajar"
+],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পৌরসভার প্রধান বাণিজ্য কেন্দ্র ও উপজেলা কমপ্লেক্স সংলগ্ন",
+"bazars": []
+},
+{
+"name": "সিএন্ডবি বাজার",
+"name_en": "C&B Bazar",
+"aliases": [
+"cnb",
+"c and b",
+"সি এন্ড বি",
+"সিএনবি"
+],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "বনগ্রাম বাজার",
+"name_en": "Bongram Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বনগ্রাম এলাকার স্থানীয় বাজার",
+"bazars": []
+},
+{
+"name": "ডাকবাংলা বাজার",
+"name_en": "Dakbanglo Bazar",
+"aliases": [
+"ডাকবাংলো"
+],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ডাকবাংলো রোড ও বেড়া পোর্টমুখী এলাকা",
+"bazars": []
+},
+{
+"name": "মোহনগঞ্জ বাজার",
+"name_en": "Mohongonj Bazar",
+"aliases": [
+"mohanganj"
+],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "মোহনগঞ্জ, পায়না ও হাতিগাড়া সংলগ্ন বাজার",
+"bazars": []
+},
+{
+"name": "করমজা বাজার",
+"name_en": "Koromja Bazar",
+"aliases": [
+"karamja"
+],
+"kind": "bazar",
+"union_name": "বেড়া পৌরসভা",
+"ward": "১০ নং ওয়ার্ড*",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "*পোর্টাল তালিকায় ১০ নং ওয়ার্ড; মল্লিকপাড়া ও পার করমজা সংলগ্ন",
+"bazars": []
+},
+{
+"name": "খাকছাড়া হাটবাজার",
+"name_en": "Khakchara Hat",
+"aliases": [
+"কৈলা"
+],
+"kind": "bazar",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "রাকসা বাজার",
+"name_en": "Raksa Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "নতুন বাজার",
+"name_en": "Notun Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "বাটিয়াখড়া বাজার",
+"name_en": "Batiakhara Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "কাশিনাথপুর হাট",
+"name_en": "Kashinathpur Hat",
+"aliases": [
+"kashinathpur bazar",
+"কাশীনাথপুর"
+],
+"kind": "bazar",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "আমিনপুর বাজার",
+"name_en": "Aminpur Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "নাটিয়াবাড়ী হাট",
+"name_en": "Natiabari Hat",
+"aliases": [],
+"kind": "bazar",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "মাসুমদিয়া বাজার",
+"name_en": "Masumdia Bazar",
+"aliases": [
+"মাশুমদিয়া"
+],
+"kind": "bazar",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "বাঁধের হাট",
+"name_en": "Badher Hat",
+"aliases": [
+"bandher hat"
+],
+"kind": "bazar",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "কাজিরহাট",
+"name_en": "Kazirhat",
+"aliases": [
+"kajirhat"
+],
+"kind": "bazar",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "ভবানীপুর বাজার",
+"name_en": "Bhobanipur Bazar",
+"aliases": [
+"bhabanipur"
+],
+"kind": "bazar",
+"union_name": "রূপপুর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "কৈটোলা স্লুইজ গেট বাজার",
+"name_en": "Koitola Sluice Gate Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "কৈটোলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "হাটুরিয়া বাজার",
+"name_en": "Haturia Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "নাকালিয়া বাজার",
+"name_en": "Nakalia Bazar",
+"aliases": [],
+"kind": "bazar",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "রামনারায়ণপুর হাট",
+"name_en": "Ramnarayanpur Hat",
+"aliases": [],
+"kind": "bazar",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "গোয়ালনগর হাট",
+"name_en": "Goyalnagar Hat",
+"aliases": [],
+"kind": "bazar",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "",
+"note": "",
+"bazars": []
+},
+{
+"name": "বৃশালিখা",
+"name_en": "Brishalikha",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "কালী মন্দির ও ঘাট সংলগ্ন; সিএন্ডবি থেকে রিকশায় ~১০-১৫ মি.",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বৃশালিখা পশ্চিম পাড়া",
+"name_en": "Brishalikha Pashchim Para",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বৃশালিখা পশ্চিম অংশ",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "কোল ঘাট",
+"name_en": "Kol Ghat",
+"aliases": [],
+"kind": "landmark",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "নদী ঘাট সংলগ্ন এলাকা",
+"bazars": [
+"বেড়া বাজার",
+"বনগ্রাম বাজার"
+]
+},
+{
+"name": "শ্মশান ঘাট",
+"name_en": "Shoshan Ghat",
+"aliases": [],
+"kind": "landmark",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "শ্মশান ঘাট সংলগ্ন এলাকা",
+"bazars": [
+"বেড়া বাজার",
+"বনগ্রাম বাজার"
+]
+},
+{
+"name": "বনগ্রাম উত্তর",
+"name_en": "Uttar Bongram",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "মসজিদ এলাকা; দক্ষিণ বনগ্রামের উত্তরে",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "শেখপাড়া",
+"name_en": "Sheikhpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বনগ্রাম উত্তর সংলগ্ন",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বনগ্রাম উত্তর চরপাড়া",
+"name_en": "Bongram Uttar Charpara",
+"aliases": [
+"চরপাড়া",
+"Charpara"
+],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "স্থানীয়ভাবে 'চরপাড়া' নামে পরিচিত",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "সওদাগরপাড়া",
+"name_en": "Sowdagor Para",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বৃশালিখা, পায়না ও হাতিগাড়া সংলগ্ন পৌর মহল্লা",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বনগ্রাম খাঁপাড়া",
+"name_en": "Bongram Khapara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বনগ্রাম এলাকার অংশ",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বনগ্রাম চকপাড়া",
+"name_en": "Bongram Chokpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০২ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বনগ্রাম এলাকার অংশ",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "দক্ষিণ বনগ্রাম",
+"name_en": "Dokkhin Bongram",
+"aliases": [
+"বনগ্রাম দক্ষিণ",
+"Dakkhin Bongram"
+],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৩ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "মধুপুর-বেড়া রোড, বেড়া হাসপাতাল/কবরস্থান সংলগ্ন",
+"bazars": [
+"বেড়া বাজার",
+"বনগ্রাম বাজার"
+]
+},
+{
+"name": "মৈত্রবাধা",
+"name_en": "Moitrobadha",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৩ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "দক্ষিণ বনগ্রামের সাথে লাগোয়া পাড়া",
+"bazars": [
+"বেড়া বাজার",
+"বনগ্রাম বাজার"
+]
+},
+{
+"name": "শাহপাড়া",
+"name_en": "Shahpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বেড়া বাজারের পাশেই কেন্দ্রীয় এলাকা",
+"bazars": [
+"বেড়া বাজার",
+"ডাকবাংলা বাজার"
+]
+},
+{
+"name": "কাগমাইরপাড়া",
+"name_en": "Kagmairpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ডাকবাংলো রোড বরাবর",
+"bazars": [
+"বেড়া বাজার",
+"ডাকবাংলা বাজার"
+]
+},
+{
+"name": "নতুন পাড়া",
+"name_en": "Notunpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "কাগমাইরপাড়া ও সম্ভুপুর কবরস্থান সংলগ্ন",
+"bazars": [
+"বেড়া বাজার",
+"ডাকবাংলা বাজার"
+]
+},
+{
+"name": "সম্ভুপুর",
+"name_en": "Shombhupur",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৪ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বেড়া বাজার ও ডাকবাংলো রোড সংলগ্ন",
+"bazars": [
+"বেড়া বাজার",
+"ডাকবাংলা বাজার"
+]
+},
+{
+"name": "ছোট পায়না",
+"name_en": "Choto Paina",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৫ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পৌরসভার পূর্ব/দক্ষিণ-পূর্ব অংশ",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বড় পায়না",
+"name_en": "Boro Paina",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৫ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ছোট পায়না ও পশ্চিমপাড়া সংলগ্ন",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "তেঘুরী",
+"name_en": "Teghuri",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৫ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পায়না-পাইখন্দ সংলগ্ন এলাকা",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "তেঘুরী সানন্দ",
+"name_en": "Teghuri Sanondo",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৫ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "তেঘুরী এলাকার অংশ",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "পাইখন্দ",
+"name_en": "Paikhondo",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৫ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বাইতুল মামুর জামে মসজিদ সংলগ্ন",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বাড়াদিয়া",
+"name_en": "Baradia",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "মোহনগঞ্জ সংলগ্ন এলাকা",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "মোহনগঞ্জ",
+"name_en": "Mohongonj",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বেড়া বাজার রোড ধরে পূর্ব/দক্ষিণ-পূর্ব দিকে",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "চরপেঁচাকোলা",
+"name_en": "Chor Pechakola",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "হাটুরিয়া সীমান্ত সংলগ্ন চরাঞ্চলীয় অংশ",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "স্বল্প বড়শিলা",
+"name_en": "Swolpo Borshila",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বড়শিলা সংলগ্ন এলাকা",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "নতুন পাইখন্দ",
+"name_en": "Notun Paikhondo",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৬ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পাইখন্দের বর্ধিত নতুন এলাকা",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "হাতিগাড়া",
+"name_en": "Hatigara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৭ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পূর্বপাড়া, মধ্যপাড়া, ক্যানেলবাগ ও বৌ বাজার অংশসহ",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বড়শিলা",
+"name_en": "Borshila",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৭ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "হাতিগাড়ার দক্ষিণে; কবরস্থান সংলগ্ন",
+"bazars": [
+"মোহনগঞ্জ বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "কলেজ হাসপাতাল চত্বর",
+"name_en": "College Hospital Chottor",
+"aliases": [],
+"kind": "landmark",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৮ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বেড়া সরকারি কলেজ ও উপজেলা স্বাস্থ্য কমপ্লেক্স সংলগ্ন",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "বাঙ্গাবাড়ীয়া",
+"name_en": "Bangabaria",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৮ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ওয়ার্ড ০৮ এর অংশ; সিএন্ডবি ও হাসপাতালমুখী",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "জোড়দাহ",
+"name_en": "Jordaha",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৮ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "আলহেরা-জোড়দাহ রোড, বেড়া হাসপাতাল সংলগ্ন",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "আলহেরা",
+"name_en": "Alhera",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৮ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "আলহেরা একাডেমি স্কুল এন্ড কলেজ সংলগ্ন",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "সানিলা",
+"name_en": "Sanila",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৮ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "সিএন্ডবি / ঢাকা-পাবনা হাইওয়ের একদম পাশে",
+"bazars": [
+"সিএন্ডবি বাজার",
+"বেড়া বাজার"
+]
+},
+{
+"name": "দক্ষিণপাড়া",
+"name_en": "Dokkhinpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৯ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বাজার রোড বরাবর বেড়া বাজারের খুব কাছে",
+"bazars": [
+"বেড়া বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "দাসপাড়া",
+"name_en": "Daspara",
+"aliases": [
+"Bongram Daspara"
+],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৯ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "কালীমাতা মন্দির এলাকা সংলগ্ন",
+"bazars": [
+"বেড়া বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "সান্যালপাড়া",
+"name_en": "Sanyalpara",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০৯ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বেড়া বাজার রোড ও হাসপাতাল এলাকা সংলগ্ন",
+"bazars": [
+"বেড়া বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "দত্তকান্দি",
+"name_en": "Dottokandi",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "১০ নং ওয়ার্ড*",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "*পোর্টাল তালিকায় ১০ নং ওয়ার্ডে উল্লেখিত; ঈদগাহ মাঠ ও জামে মসজিদ",
+"bazars": [
+"করমজা বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "নিশিবাড়ী",
+"name_en": "Nishibari",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "১০ নং ওয়ার্ড*",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "*পোর্টাল তালিকায় ১০ নং ওয়ার্ড; করমজা ও সিএন্ডবি সংলগ্ন",
+"bazars": [
+"করমজা বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "আমাইকোলা",
+"name_en": "Amaikola",
+"aliases": [],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "১০ নং ওয়ার্ড*",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "*পূর্বপাড়া ও মধ্যপাড়াসহ; সিএন্ডবি ও হাইওয়ে সংলগ্ন",
+"bazars": [
+"সিএন্ডবি বাজার",
+"করমজা বাজার"
+]
+},
+{
+"name": "বনগ্রাম বাজার আবাসিক",
+"name_en": "Bongram Bazar Abashik",
+"aliases": [
+"বনগ্রাম বাজার বাসা"
+],
+"kind": "para",
+"union_name": "বেড়া পৌরসভা",
+"ward": "০১ নং ওয়ার্ড",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বনগ্রাম বাজার আবাসিক অংশ",
+"bazars": [
+"বনগ্রাম বাজার",
+"বেড়া বাজার",
+"সিএন্ডবি বাজার"
+]
+},
+{
+"name": "কুশিয়ারা",
+"name_en": "Kushiara",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "খাকছাড়া",
+"name_en": "Khakchara",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "হাটবাজার সংলগ্ন",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "চাকলা",
+"name_en": "Chakla",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "হাইওয়ে সংলগ্ন ইউনিয়ন সদর",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "তারাপুর",
+"name_en": "Tarapur",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পূর্বপাড়া অংশসহ",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "দমদমা",
+"name_en": "Domdoma",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "মধ্যপাড়া অংশসহ",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "নলভাঙা",
+"name_en": "Nolbhanga",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "পাচুরিয়া",
+"name_en": "Pachuria",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "বাগজান",
+"name_en": "Bagjan",
+"aliases": [],
+"kind": "village",
+"union_name": "চাকলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"খাকছাড়া হাটবাজার"
+]
+},
+{
+"name": "বকচর",
+"name_en": "Bokchor",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ১",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "নতুন ভারেঙ্গা",
+"name_en": "Notun Varenga",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ২",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ইউনিয়ন সদর",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "সাফুল্লাপাড়া",
+"name_en": "Safullapara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৩",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "বাকসোয়াপাড়া",
+"name_en": "Baksoapara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৩",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "সোনাপদ্মা",
+"name_en": "Sonapodma",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৪",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "নেওলাইপাড়া",
+"name_en": "Neolaipara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৫",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "মরিচাপাড়া",
+"name_en": "Morichapara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৫",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "বাটিয়াখড়া",
+"name_en": "Batiakhara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৬",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "বাজার সংলগ্ন",
+"bazars": [
+"বাটিয়াখড়া বাজার",
+"রাকসা বাজার"
+]
+},
+{
+"name": "নতুন বাটিয়াখড়া",
+"name_en": "Notun Batiakhara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৬",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"বাটিয়াখড়া বাজার",
+"রাকসা বাজার"
+]
+},
+{
+"name": "রাকসা",
+"name_en": "Raksa",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৭",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "রাকসা বাজার সংলগ্ন",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "চকপাড়া",
+"name_en": "Chokpara",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৭",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "আগবাগসোয়া",
+"name_en": "Agbagsoa",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৮",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "পূর্ব শ্রীকন্ঠদিয়া",
+"name_en": "Purba Sreekanthadia",
+"aliases": [],
+"kind": "village",
+"union_name": "নতুন ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "",
+"bazars": [
+"রাকসা বাজার",
+"নতুন বাজার"
+]
+},
+{
+"name": "কল্যাণপুর",
+"name_en": "Kalyanpur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ১, ২, ৩",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "আদর্শ গ্রামও রয়েছে",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "ভারেঙ্গা",
+"name_en": "Varenga",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ২",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "দেওনাই",
+"name_en": "Deonai",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ২",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "গোংরাজানি",
+"name_en": "Gongrajani",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৩",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "বোড়ামারা",
+"name_en": "Boramara",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৪",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "বক্তারপুর",
+"name_en": "Boktarpur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৫",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চর-বোড়ামারা",
+"name_en": "Chor-Boramara",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৬",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "চরাঞ্চলীয় গ্রাম",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চর-বক্তারপুর",
+"name_en": "Chor-Boktarpur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৬",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "চরাঞ্চলীয় গ্রাম",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "ইসলামপুর",
+"name_en": "Islampur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৭",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "হরিনাথপুর",
+"name_en": "Horinathpur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৭",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "রঘুনাথপুর",
+"name_en": "Roghunathpur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৮",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "মধুপুর",
+"name_en": "Modhupur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "যদুপুর",
+"name_en": "Jodupur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "গোংগাদিয়া",
+"name_en": "Gongadia",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "পুকুরপাড়",
+"name_en": "Pukurpar",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "রাজারামপুর",
+"name_en": "Rajarampur",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "ধোবাখোলা",
+"name_en": "Dhobakhola",
+"aliases": [],
+"kind": "village",
+"union_name": "পুরান ভারেঙ্গা",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "আমিনপুর",
+"name_en": "Aminpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "আমিনপুর বাজার ও থানা সংলগ্ন",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "খাস আমিনপুর",
+"name_en": "Khas Aminpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "নাটিয়াবাড়ী",
+"name_en": "Natiabari",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "হাটবাজার সংলগ্ন",
+"bazars": [
+"নাটিয়াবাড়ী হাট",
+"আমিনপুর বাজার"
+]
+},
+{
+"name": "নান্দিয়ারা",
+"name_en": "Nandiara",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "দাতিয়া",
+"name_en": "Datia",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চরকান্দি",
+"name_en": "Chorkandi",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "সিংহাসন",
+"name_en": "Singhashon",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "শিমুলিয়া",
+"name_en": "Shimulia",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "দীঘলকান্দি",
+"name_en": "Digholkandi",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "টাংবাড়ী",
+"name_en": "Tangbari",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "মাস্টিয়া",
+"name_en": "Mastia",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "হরিদেবপুর",
+"name_en": "Horidebpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "শিবপুর",
+"name_en": "Shibpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "গুচ্ছগ্রাম রয়েছে",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "নয়াবাড়ী",
+"name_en": "Noyabari",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "কালিকাপুর",
+"name_en": "Kalikapur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "বিশ্বনাথপুর",
+"name_en": "Bishwanathpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "কাবাসকান্দা",
+"name_en": "Kabaskanda",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "মির্জাপুর",
+"name_en": "Mirzapur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "বাগমির্জাপুর",
+"name_en": "Bagmirzapur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "রাজনারায়ণপুর",
+"name_en": "Rajnarayanpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "বসন্তপুর",
+"name_en": "Boshontopur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চকভরিয়া",
+"name_en": "Chokbhoria",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "রানীগ্রাম",
+"name_en": "Ranigram",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "রাজ্জাকপুর",
+"name_en": "Razzakpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "প্রতাবপুর",
+"name_en": "Protabpur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "শ্রীনিবাসদিয়া",
+"name_en": "Sreenibashdia",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চকবন্দি",
+"name_en": "Chokbondi",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "সিন্দুরিয়া",
+"name_en": "Sinduria",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "কৃষ্ণপুর",
+"name_en": "Krishnopur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "চককৃষ্ণপুর",
+"name_en": "Chokkrishnopur",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "জাতসাখিনী",
+"name_en": "Jatshakhini",
+"aliases": [],
+"kind": "village",
+"union_name": "জাতসাখিনী",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়নের নামানুসারে (ডিরেক্টরি)",
+"bazars": [
+"আমিনপুর বাজার",
+"কাশিনাথপুর হাট"
+]
+},
+{
+"name": "পুরান মাসুমদিয়া",
+"name_en": "Puran Masumdia",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "কাজীপাড়া",
+"name_en": "Kazipara",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "খানেবাড়ী মাসুমদিয়া",
+"name_en": "Khanebari Masumdia",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "মধ্যপাড়া মাসুমদিয়া",
+"name_en": "Moddhyapara Masumdia",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "কাজীশরিফপুর",
+"name_en": "Kazishorifpur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "ছোট নওগা",
+"name_en": "Choto Naoga",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "চক আ: শুকুর",
+"name_en": "Chok A. Shukur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "পাইকান্দি",
+"name_en": "Paikandi",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "মহিষাকোলা",
+"name_en": "Mohishakola",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "মহিষাকোলা টাটি",
+"name_en": "Mohishakola Tati",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "চর মহিষাকোলা",
+"name_en": "Chor Mohishakola",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "চরাঞ্চলীয় গ্রাম",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "ছোট ভবানীপুর",
+"name_en": "Choto Bhobanipur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "নতুন মীরপুর",
+"name_en": "Notun Mirpur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "দয়ালনগর",
+"name_en": "Doyalnagar",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "আদর্শ গ্রাম",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "দাসপাড়া",
+"name_en": "Daspara",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "তালিমনগর",
+"name_en": "Talimnagar",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "ফকিরকান্দ",
+"name_en": "Fokirkando",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "বুলন্দর",
+"name_en": "Bulondor",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "যদুপুর",
+"name_en": "Jodupur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "রতনগঞ্জ",
+"name_en": "Rotongonj",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "রাজধরদিয়া",
+"name_en": "Rajdhordia",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "রুপগঞ্জ",
+"name_en": "Rupgonj",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "শ্যামপুর",
+"name_en": "Shyampur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "শ্যামপুর টাটি",
+"name_en": "Shyampur Tati",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "হিজলাকোঠা",
+"name_en": "Hijlakotha",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "আমিরাবাদ",
+"name_en": "Amirabad",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "পশ্চিম কাচাদিয়া",
+"name_en": "Pashchim Kachadia",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "শীতলপুর",
+"name_en": "Shitolpur",
+"aliases": [],
+"kind": "village",
+"union_name": "মাশুমদিয়া",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "অতিরিক্ত ডিরেক্টরি উৎস",
+"bazars": [
+"মাসুমদিয়া বাজার",
+"বাঁধের হাট",
+"কাজিরহাট"
+]
+},
+{
+"name": "রূপপুর",
+"name_en": "Ruppur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ১ ও ২",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "চররূপপুর",
+"name_en": "Chor Ruppur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ১",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "ভূঁইয়াপাড়া",
+"name_en": "Bhuiyapara",
+"aliases": [
+"ভূয়াপাড়া"
+],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৩",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "ভবানীপুর",
+"name_en": "Bhobanipur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৩ ও ৭",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ভবানীপুর বাজার সংলগ্ন",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "ঘোপশিলেন্দা",
+"name_en": "Ghopshilenda",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৪",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "চরপাড়া",
+"name_en": "Chorpara",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৫",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "দয়রামপুর",
+"name_en": "Doyrampur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৫",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "পাঃপঃপাড়া",
+"name_en": "Pa.Po.Para",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৫ ও ৮",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "বড়নওগা",
+"name_en": "Boro Naoga",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৬",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "খানপুরা",
+"name_en": "Khanpura",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৬",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "খানপুরা উচ্চ বিদ্যালয় সংলগ্ন",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "দড়ীশরিফপুর",
+"name_en": "Dorishorifpur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৭",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "কদমীশরিফপুর",
+"name_en": "Kodomishorifpur",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৭",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "পালপাড়া",
+"name_en": "Palpara",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৮",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "দিয়ার ব্রামুন্দি",
+"name_en": "Diar Bramundi",
+"aliases": [],
+"kind": "village",
+"union_name": "রূপপুর",
+"ward": "ওয়ার্ড ৯",
+"thana": "আমিনপুর",
+"post_code": "6682",
+"note": "ইউনিয়ন ভাতা তালিকা",
+"bazars": [
+"ভবানীপুর বাজার"
+]
+},
+{
+"name": "কৈটোলা",
+"name_en": "Koitola",
+"aliases": [],
+"kind": "village",
+"union_name": "কৈটোলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6681",
+"note": "কৈটোলা স্লুইজ গেট সংলগ্ন",
+"bazars": [
+"কৈটোলা স্লুইজ গেট বাজার"
+]
+},
+{
+"name": "জয়নগর",
+"name_en": "Joynogor",
+"aliases": [],
+"kind": "village",
+"union_name": "কৈটোলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6681",
+"note": "সরকারি নথি থেকে নিশ্চিত",
+"bazars": [
+"কৈটোলা স্লুইজ গেট বাজার"
+]
+},
+{
+"name": "মানিকনগর",
+"name_en": "Maniknogor",
+"aliases": [],
+"kind": "village",
+"union_name": "কৈটোলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6681",
+"note": "সরকারি নথি থেকে নিশ্চিত",
+"bazars": [
+"কৈটোলা স্লুইজ গেট বাজার"
+]
+},
+{
+"name": "জগন্নাথপুর",
+"name_en": "Jogonnathpur",
+"aliases": [],
+"kind": "village",
+"union_name": "কৈটোলা",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6681",
+"note": "ডাকঘর: চকচাপড়ী (ইউনিয়ন পোর্টাল)",
+"bazars": [
+"কৈটোলা স্লুইজ গেট বাজার"
+]
+},
+{
+"name": "হাটুরিয়া",
+"name_en": "Haturia",
+"aliases": [],
+"kind": "village",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ডাকঘর: চকচাপড়ি; হাটুরিয়া বাজার",
+"bazars": [
+"হাটুরিয়া বাজার",
+"নাকালিয়া বাজার"
+]
+},
+{
+"name": "নাকালিয়া",
+"name_en": "Nakalia",
+"aliases": [],
+"kind": "village",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ডাকঘর ও বাজার সংলগ্ন",
+"bazars": [
+"নাকালিয়া বাজার"
+]
+},
+{
+"name": "পেঁচাকোলা",
+"name_en": "Pechakola",
+"aliases": [],
+"kind": "village",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "ডাকঘর: নাকালিয়া (ইউনিয়ন পোর্টাল)",
+"bazars": [
+"নাকালিয়া বাজার",
+"হাটুরিয়া বাজার"
+]
+},
+{
+"name": "নতুন পেঁচাকোলা",
+"name_en": "Notun Pechakola",
+"aliases": [],
+"kind": "village",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "পৌরসভা সীমান্তের কাছাকাছি",
+"bazars": [
+"নাকালিয়া বাজার",
+"মোহনগঞ্জ বাজার"
+]
+},
+{
+"name": "চর নাগদাহ",
+"name_en": "Chor Nagdah",
+"aliases": [],
+"kind": "village",
+"union_name": "হাটুরিয়া নাকালিয়া",
+"ward": "",
+"thana": "বেড়া",
+"post_code": "6680",
+"note": "সরকারি নথি থেকে নিশ্চিত",
+"bazars": [
+"হাটুরিয়া বাজার",
+"নাকালিয়া বাজার"
+]
+},
+{
+"name": "ঢালারচর",
+"name_en": "Dhalarchar",
+"aliases": [
+"খাস ঢালারচর",
+"Khas"
+],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "ইউনিয়ন সদর ও রেল স্টেশন",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+},
+{
+"name": "ঢালারচর দক্ষিণপাড়া",
+"name_en": "Dhalarchar Dokkhinpara",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "সরকারি নথি থেকে নিশ্চিত",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+},
+{
+"name": "রামনারায়ণপুর",
+"name_en": "Ramnarayanpur",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "রামনারায়ণপুর হাট ও বাজার",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+},
+{
+"name": "গোয়ালনগর",
+"name_en": "Goyalnagar",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "গোয়ালনগর হাট",
+"bazars": [
+"গোয়ালনগর হাট",
+"রামনারায়ণপুর হাট"
+]
+},
+{
+"name": "চর দুর্গাপুর",
+"name_en": "Chor Durgapur",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "খানকা শরীফ সংলগ্ন",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+},
+{
+"name": "কোমারপুর",
+"name_en": "Komarpur",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "খানকা শরীফ সংলগ্ন",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+},
+{
+"name": "নতুন মাছখালী",
+"name_en": "Notun Machkhali",
+"aliases": [],
+"kind": "village",
+"union_name": "ঢালারচর",
+"ward": "",
+"thana": "আমিনপুর",
+"post_code": "6661",
+"note": "সরকারি আদর্শ গ্রাম",
+"bazars": [
+"রামনারায়ণপুর হাট",
+"গোয়ালনগর হাট"
+]
+}
+]

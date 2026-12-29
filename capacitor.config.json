@@ -1,1 +1,1 @@
-{ "appId": "com.tawhidahmed.sodai", "appName": "Sodai", "webDir": "dist", "backgroundColor": "#23279a", "android": { "allowMixedContent": false } }
+{ "appId": "com.tawhidahmed.sodai", "appName": "Sodai", "webDir": "dist", "backgroundColor": "#059669", "android": { "allowMixedContent": false }, "plugins": { "SystemBars": { "insetsHandling": "disable" } } }

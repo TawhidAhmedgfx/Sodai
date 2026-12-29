@@ -1,10 +1,15 @@
 export type Role = 'customer' | 'seller' | 'rider' | 'admin';
 export type Status = 'active' | 'pending' | 'restricted' | 'banned';
-export interface Area { id: number; name: string; fare: number; lat: number | null; lng: number | null; active: boolean }
+export interface Area {
+  id: number; name: string; name_en: string; aliases: string[]; kind: 'bazar' | 'village' | 'para' | 'landmark'; union_name: string; ward: string; note: string;
+  fare: number | null; lat: number | null; lng: number | null; active: boolean; verified: boolean;
+  /** ids of its bazars, nearest first */
+  bazars: number[];
+}
 export interface Category { id: number; name: string; icon: string; keywords: string; needs_review: boolean; active: boolean; sort: number }
 export interface Settings {
   app_open: boolean; notice: string; fare_base: number; fare_per_km: number; fare_min: number; accept_minutes: number; delivery_minutes: number;
-  commission: { upto: number | null; fee: number }[]; wallet_floor: number; warn_limit: number; bkash_number: string; support_phone: string;
+  commission: { upto: number | null; fee: number }[]; wallet_floor: number; wallet_enabled: boolean; warn_limit: number; bkash_number: string; support_phone: string;
   banned_words: string[]; apk_version: number; apk_url: string;
 }
 export interface Profile {

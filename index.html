@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#23279a">
+<meta name="theme-color" content="#059669">
 <meta name="description" content="Sodai: আপনার এলাকার বাজার, রিকশায় বাড়ি পর্যন্ত।">
 <link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
 <title>Sodai</title>
-<script>try{var p=JSON.parse(localStorage.getItem('sodai-prefs')||'{}'),t=p.theme||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');if(p.size)document.documentElement.style.fontSize=p.size+'px'}catch(e){}</script>
+<script>try{document.documentElement.dataset.role=localStorage.getItem('sodai-role')||'customer';var p=JSON.parse(localStorage.getItem('sodai-prefs')||'{}'),t=p.theme||'auto';if(t==='dark'||(t==='auto'&&document.documentElement.dataset.role==='admin')||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');if(p.size)document.documentElement.style.fontSize=p.size+'px'}catch(e){}</script>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

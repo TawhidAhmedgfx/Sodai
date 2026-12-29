@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, ImageOff, Loader2, Minus, Phone, Plus, X } from 'lucide-react';
+import { ArrowLeft, Camera, Loader2, Minus, Phone, Plus, ShoppingBag, X } from 'lucide-react';
 import { uploadPhoto } from '../lib/api';
 import { bd, bdText, bn } from '../lib/format';
 
@@ -11,8 +11,9 @@ let toasts: Toast[] = [], ask: Ask | null = null, snap: { toasts: Toast[]; ask: 
 const subs = new Set<() => void>();
 const push = () => { snap = { toasts, ask }; subs.forEach((f) => f()); };
 export function toast(title: string, body = '', to?: string, bad = false) {
-  const id = ++seq; toasts = [...toasts.filter((t) => t.title !== title), { id, title, body, to, bad }].slice(-3); push();
-  setTimeout(() => { toasts = toasts.filter((t) => t.id !== id); push(); }, body || bad ? 6000 : 3000);
+  const id = ++seq; // A plain "done" replaces the one before it. News stays a little longer.
+  toasts = [...toasts.filter((t) => t.title !== title && t.body), { id, title, body, to, bad }].slice(-2); push();
+  setTimeout(() => { toasts = toasts.filter((t) => t.id !== id); push(); }, body || bad ? 5000 : 2200);
 }
 const open = (a: Omit<Ask, 'done'>) => new Promise<string | null>((r) => { ask = { ...a, done: (v) => { ask = null; push(); r(v); } }; push(); });
 export const confirm = async (title: string, body = '', yes = 'হ্যাঁ', bad = false) => (await open({ title, body, yes, bad })) !== null;
@@ -29,7 +30,7 @@ export function Host() {
     <div aria-live="polite" className="fixed inset-x-0 top-0 z-[60] mx-auto flex max-w-md flex-col gap-2 px-3 pt-16 safe-m pointer-events-none">
       {s.toasts.map((t) => (
         <button key={t.id} onClick={() => { toasts = toasts.filter((x) => x.id !== t.id); push(); if (t.to) go(t.to); }}
-          className={`sheet pointer-events-auto rounded-xl px-4 py-3 text-left shadow-lg ${t.bad ? 'bg-bad-soft text-bad' : 'bg-[#191b3d] text-white dark:bg-white dark:text-[#191b3d]'}`}>
+          className={`sheet pointer-events-auto rounded-xl px-4 py-3 text-left shadow-lg ${t.bad ? 'bg-bad-soft text-bad' : 'bg-[#1e293b] text-white dark:bg-white dark:text-[#1e293b]'}`}>
           <b className="block">{bdText(t.title)}</b>{t.body && <span className="text-[.95rem] opacity-90">{bdText(t.body)}</span>}
         </button>))}
     </div>
@@ -41,7 +42,7 @@ function AskSheet({ a }: { a: Ask }) {
     <Sheet title={a.title} onClose={() => a.done(null)}>
       {a.body && <p className="mb-4 text-muted">{a.body}</p>}
       {a.reasons && <>
-        <div className="mb-3 flex flex-wrap gap-2">{a.reasons.map((r) => <button key={r} onClick={() => set(r)} className={`chip min-h-10 border ${v === r ? 'border-nil bg-nil text-white' : 'border-line'}`}>{r}</button>)}</div>
+        <div className="mb-3 flex flex-wrap gap-2">{a.reasons.map((r) => <button key={r} onClick={() => set(r)} className={`chip min-h-10 border ${v === r ? 'border-brand-btn bg-brand-btn text-white' : 'border-line'}`}>{r}</button>)}</div>
         <Field label="কারণ"><input className="input" value={v} onChange={(e) => set(e.target.value)} maxLength={200} /></Field>
       </>}
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -76,7 +77,7 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
 
 /* ---- small parts ---- */
 export const Spin = ({ className = '' }) => <Loader2 className={`animate-spin ${className}`} aria-label="লোড হচ্ছে" />;
-export const Loading = () => <div className="grid place-items-center py-16 text-nil-ink"><Spin className="size-8" /></div>;
+export const Loading = () => <div className="grid place-items-center py-16 text-brand-ink"><Spin className="size-8" /></div>;
 export function Go({ busy, children, className = 'btn-main', ...p }: { busy?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...p} disabled={busy || p.disabled} className={`btn ${className}`}>{busy && <Spin className="size-5" />}{children}</button>;
 }
@@ -90,14 +91,14 @@ export function Switch({ on, set, label, disabled }: { on: boolean; set: (v: boo
 }
 export function Photo({ src, alt, className = '', round }: { src: string | null | undefined; alt: string; className?: string; round?: boolean }) {
   const [bad, setBad] = useState(''); const r = round ? 'rounded-full' : 'rounded-xl';
-  if (src && bad !== src) return <img src={src} alt={alt} loading="lazy" onError={() => setBad(src)} className={`${r} bg-nil-soft object-cover ${className}`} />;
-  return <span role="img" aria-label={alt} className={`${r} grid shrink-0 place-items-center bg-nil-soft font-bold text-nil-ink ${className}`}>{round ? alt.trim().slice(0, 1) : <ImageOff className="size-1/3 opacity-40" />}</span>;
+  if (src && bad !== src) return <img src={src} alt={alt} loading="lazy" onError={() => setBad(src)} className={`${r} bg-brand-soft object-cover ${className}`} />;
+  return <span role="img" aria-label={alt} className={`${r} grid shrink-0 place-items-center bg-brand-soft font-bold text-brand-ink ${className}`}>{round ? alt.trim().slice(0, 1) : <ShoppingBag className="size-1/3 opacity-50" />}</span>;
 }
 export function PickPhoto({ src, uid, onDone, round, label }: { src: string | null; uid: string; onDone: (url: string) => void | Promise<void>; round?: boolean; label: string }) {
   const [busy, set] = useState(false);
   return <label className="relative inline-block cursor-pointer">
     <Photo src={src} alt={label} round={round} className="size-28 text-3xl" />
-    <span className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full bg-holud text-[#191b3d]">{busy ? <Spin className="size-5" /> : <Camera className="size-5" />}</span>
+    <span className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full bg-brand-btn text-white">{busy ? <Spin className="size-5" /> : <Camera className="size-5" />}</span>
     <input type="file" accept="image/*" aria-label={label} className="sr-only" disabled={busy} onChange={async (e) => {
       const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; set(true);
       try { await onDone(await uploadPhoto(f, uid)); } catch (x) { toast((x as Error).message, '', undefined, true); } finally { set(false); }
@@ -105,7 +106,7 @@ export function PickPhoto({ src, uid, onDone, round, label }: { src: string | nu
   </label>;
 }
 export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
-  return <div className="mx-auto max-w-xs py-14 text-center"><div className="mx-auto mb-3 grid size-16 place-items-center rounded-2xl bg-nil-soft text-nil-ink">{icon}</div><h3 className="text-lg">{title}</h3>{children && <div className="mt-1 text-muted">{children}</div>}</div>;
+  return <div className="mx-auto max-w-xs py-14 text-center"><div className="mx-auto mb-3 grid size-16 place-items-center rounded-2xl bg-brand-soft text-brand-ink">{icon}</div><h3 className="text-lg">{title}</h3>{children && <div className="mt-1 text-muted">{children}</div>}</div>;
 }
 export function Failed({ error, retry }: { error: string; retry: () => void }) {
   return <div className="py-14 text-center"><p className="mx-auto mb-4 max-w-xs text-muted">{error}</p><button className="btn btn-line" onClick={retry}>আবার চেষ্টা করুন</button></div>;
@@ -117,14 +118,14 @@ export function Head({ title, back, children }: { title: string; back?: boolean;
     <h1 className="min-w-0 flex-1 truncate text-xl">{title}</h1>{children}</div></header>;
 }
 export function Qty({ qty, set, small }: { qty: number; set: (n: number) => void; small?: boolean }) {
-  const b = `grid place-items-center rounded-lg bg-holud text-[#191b3d] ${small ? 'size-9' : 'size-11'}`;
+  const b = `grid place-items-center rounded-lg bg-brand-btn text-white ${small ? 'size-9' : 'size-11'}`;
   return <div className="flex items-center"><button aria-label="কমান" className={b} onClick={() => set(qty - 1)}><Minus className="size-5" /></button>
     <span className="min-w-9 text-center text-lg font-bold">{bn(qty)}</span><button aria-label="বাড়ান" className={b} onClick={() => set(qty + 1)}><Plus className="size-5" /></button></div>;
 }
 export const Call = ({ phone, label }: { phone: string; label: string }) => <a href={'tel:' + phone} aria-label={label} className="grid size-12 shrink-0 place-items-center rounded-full bg-good-soft text-good"><Phone className="size-5" /></a>;
 export function Tabs<T extends string>({ value, set, items }: { value: T; set: (v: T) => void; items: [T, string, number?][] }) {
   return <div className="no-bar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">{items.map(([v, t, n]) => <button key={v} aria-pressed={v === value} onClick={() => set(v)}
-    className={`btn btn-sm shrink-0 ${v === value ? 'btn-nil' : 'btn-line'}`}>{t}{!!n && <span className="chip bg-holud px-1.5 text-[#191b3d]">{bn(n)}</span>}</button>)}</div>;
+    className={`btn btn-sm shrink-0 ${v === value ? 'btn-on' : 'btn-line'}`}>{t}{!!n && <span className="chip bg-brand-btn px-1.5 text-white">{bn(n)}</span>}</button>)}</div>;
 }
 /** Seconds left, counted on the phone */
 export function useLeft(until: string | null) {

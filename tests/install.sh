@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs the signed release build on Android 13 the way a person's phone does, and opens it
+# Installs the signed release build the way a person's phone does, and opens it
 set -e
 mkdir -p phone-out
 for f in old new; do
@@ -10,7 +10,7 @@ done
 adb logcat -c
 adb shell am start -W -n com.tawhidahmed.sodai/.MainActivity | grep -E "Status|Total"
 sleep 20
-adb exec-out screencap -p > phone-out/release-android13.png
+adb exec-out screencap -p > phone-out/release-android$1.png
 echo "RESULT running: $(adb shell pidof com.tawhidahmed.sodai)"
-adb logcat -d > phone-out/log13.txt
-echo "RESULT crashes: $(grep -c 'FATAL EXCEPTION' phone-out/log13.txt || true)"
+adb logcat -d > phone-out/log$1.txt
+echo "RESULT crashes: $(grep -c 'FATAL EXCEPTION' phone-out/log$1.txt || true)"

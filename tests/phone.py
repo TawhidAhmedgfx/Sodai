@@ -1,5 +1,6 @@
-"""Tries the APK on an emulator: opens it, makes a throwaway customer (test phone 01900000xxx, random PIN),
-orders from an open test shop, leaves the app, and checks that the news reaches the phone by itself."""
+"""Tries the test APK on an emulator, against a private server on the same machine (never the live one):
+opens it, makes a customer, orders from a test shop, checks the strips behind the bars and the keyboard,
+leaves the app, and checks that the news reaches the phone by itself."""
 import json, os, random, re, subprocess, time, urllib.request
 import websocket  # pip install websocket-client
 OUT = 'phone-out'; os.makedirs(OUT, exist_ok=True); APP = 'com.tawhidahmed.sodai'
@@ -14,6 +15,8 @@ def wait(what, f, s=90):
         time.sleep(2)
     shot('failed'); open(f'{OUT}/log.txt', 'w').write(adb('logcat', '-d')); raise SystemExit('FAILED: ' + what)
 
+assert b'127.0.0.1:54321' in b''.join(open(p, 'rb').read() for p in __import__('glob').glob('dist/assets/index-*.js')), 'not a test build'
+print(adb('reverse', 'tcp:54321', 'tcp:54321'))
 print(adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk'))
 adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
@@ -42,11 +45,17 @@ js("""window.T = {
 click = lambda t: wait('press ' + t, lambda: js(f'T.click({json.dumps(t)})'), 40)
 fill = lambda t, v: (wait('field ' + t, lambda: js(f'!!T.field({json.dumps(t)})'), 20), js(f'T.fill({json.dumps(t)}, {json.dumps(v)})'))
 has = lambda t: wait('see ' + t, lambda: js(f'T.has({json.dumps(t)})'), 40)
-print('inset', js("getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')"), js('navigator.userAgent'))
-click('ঝুড়িতে নিন'); js("location.hash = '#/join/customer'")
-pin = str(random.randint(200000, 899999)); fill('আপনার নাম', 'ফোন টেস্ট'); fill('মোবাইল নম্বর', f'01900000{random.randint(200, 999)}'); fill('পুরো ঠিকানা', 'phone test')
-fill('আপনার এলাকা', js("T.field('আপনার এলাকা').options[1].value")); fill('৬ সংখ্যার PIN বানান', pin); fill('PIN আবার লিখুন', pin); shot('2-form'); click('অ্যাকাউন্ট খুলুন'); has('কী লাগবে আজ?')
-js("location.hash = '#/cart'"); click('অর্ডার করুন'); has('দোকান সাড়া দেওয়ার সময়'); o = js("location.hash.split('/').pop()"); print('order', o)
+tap = lambda x, y: adb('shell', 'input', 'tap', str(int(x)), str(int(y)))
+print('RESULT web view', js('navigator.userAgent')); click('মিনিকেট চাল ঝুড়িতে নিন'); shot('1b-basket')
+js("location.hash = '#/join/customer'"); fill('আপনার নাম', 'ফোন টেস্ট')
+# The keyboard must push the page up, not cover it
+tall = js('innerHeight'); js("T.field('মোবাইল নম্বর').focus()"); r = js("(() => { const b = T.field('মোবাইল নম্বর').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, devicePixelRatio]; })()")
+inset = int(re.search(r'statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]', adb('shell', 'dumpsys', 'window')).group(1)); tap(r[0] * r[2], r[1] * r[2] + inset)
+wait('keyboard makes the page shorter', lambda: js('innerHeight') < tall - 150, 30); shot('2a-keyboard'); adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); wait('page is tall again', lambda: js('innerHeight') == tall, 20)
+pin = str(random.randint(200000, 899999)); fill('মোবাইল নম্বর', '01900000299'); click('আপনার গ্রাম বা এলাকা'); js("""(() => { const e = document.querySelector('[role=dialog] input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, 'bongram'); e.dispatchEvent(new Event('input', { bubbles: true })); })()""")
+wait('place found', lambda: js("(() => { const o = [...document.querySelectorAll('[role=option]')].find((x) => x.innerText.includes('দক্ষিণ বনগ্রাম')); o?.click(); return !!o; })()"), 20)
+fill('পুরো ঠিকানা', 'phone test'); fill('৬ সংখ্যার PIN বানান', pin); fill('PIN আবার লিখুন', pin); shot('2-form'); click('অ্যাকাউন্ট খুলুন'); has('ফোন টেস্ট'); time.sleep(4); shot('2b-home')
+js("location.hash = '#/cart'"); time.sleep(2); click('অর্ডার করুন'); has('দোকান সাড়া দেওয়ার সময়'); o = js("location.hash.split('/').pop()"); print('order', o)
 wait('service runs', lambda: 'NewsService' in adb('shell', 'dumpsys', 'activity', 'services', APP)); time.sleep(3); shot('3-order')
 adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2); adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP')
 # Nobody answers, so after 5 minutes the server ends the order and tells the customer

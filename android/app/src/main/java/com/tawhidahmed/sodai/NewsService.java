@@ -82,7 +82,7 @@ public class NewsService extends Service implements LocationListener {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         boolean location = saved().getBoolean("location", false) && mayLocate();
-        Notification n = new NotificationCompat.Builder(this, "on").setSmallIcon(R.drawable.ic_stat).setColor(0xFF23279A).setContentTitle("Sodai চালু আছে")
+        Notification n = new NotificationCompat.Builder(this, "on").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669).setContentTitle("Sodai চালু আছে")
             .setContentText(saved().getString("text", "")).setOngoing(true).setContentIntent(tap(0)).build();
         try { show(n, location); }
         catch (Exception e) {
@@ -159,7 +159,7 @@ public class NewsService extends Service implements LocationListener {
         if (BackgroundPlugin.onScreen) return;
         String kind = n.optString("kind"), body = n.optString("body");
         boolean call = kind.equals("new_order") || kind.equals("offer");
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, call ? "call" : "news").setSmallIcon(R.drawable.ic_stat).setColor(0xFF23279A)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, call ? "call" : "news").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669)
             .setContentTitle(n.optString("title")).setContentText(body).setStyle(new NotificationCompat.BigTextStyle().bigText(body)).setAutoCancel(true)
             .setContentIntent(tap(n.isNull("order_id") ? 0 : n.optLong("order_id"))).setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(call ? NotificationCompat.CATEGORY_CALL : NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setDefaults(call && Build.VERSION.SDK_INT < 26 ? Notification.DEFAULT_ALL : 0);
