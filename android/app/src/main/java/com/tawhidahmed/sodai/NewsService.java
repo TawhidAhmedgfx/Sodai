@@ -101,7 +101,7 @@ public class NewsService extends Service implements LocationListener {
         }
         boolean location = saved().getBoolean("location", false) && mayLocate();
         Notification n = new NotificationCompat.Builder(this, "on").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669).setContentTitle("Sodai চালু আছে")
-            .setContentText(saved().getString("text", "")).setOngoing(true).setContentIntent(tap(0)).build();
+            .setContentText(saved().getString("text", "")).setOngoing(true).setGroup("on").setContentIntent(tap(0)).build();
         try { show(n, location); }
         catch (Exception e) {
             // After a restart by Android the location type can be refused: go on without it
@@ -192,6 +192,8 @@ public class NewsService extends Service implements LocationListener {
             .setContentIntent(tap(n.isNull("order_id") ? 0 : n.optLong("order_id"))).setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(call ? NotificationCompat.CATEGORY_CALL : NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setDefaults(call && Build.VERSION.SDK_INT < 26 ? Notification.DEFAULT_ALL : 0);
         if (call) b.setTimeoutAfter(5 * 60000L);
+        // Without a group of its own Android bundles the news with "Sodai is on", and a tap on the bundle opens the app but not the order
+        b.setGroup("news-" + n.optLong("id"));
         Notification x = b.build();
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1000 + (int) (n.optLong("id") % 1000000), x);
     }
