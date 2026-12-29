@@ -36,6 +36,7 @@ const search = async (q) => (await rpc(pub, 'search_products', { q })).map((x) =
 assert.deepEqual(await search('চাল'), []); ok('pending shop is hidden');
 await admin.from('app_settings').update({ wallet_enabled: true }).eq('id', true); // the free phase is tested at the end
 await fails('pending seller cannot top up', rpc(seller, 'request_topup', { p_amount: 100, p_trx: 'ABC12345' }), /অনুমোদন/);
+await admin.from('app_settings').update({ evening_add: 0 }).eq('id', true); // the clock must not change the sums below
 for (const u of [S, R, R2]) await rpc(admin, 'admin_set_status', { p_user: u, p_status: 'active' }); ok('approved');
 for (const q of ['চাল', 'chal', 'rice', 'cha', 'মিনি', 'CHAL']) assert.ok((await search(q)).includes('মিনিকেট চাল'), q); ok('search in Bangla, Banglish, English, partial');
 await fails('banned word', add({ name: 'গোল্ড সিগারেট' }), /নিষেধ/);
@@ -77,9 +78,9 @@ const both = await Promise.allSettled([rpc(rider, 'answer_offer', { o, p_yes: tr
 assert.equal(both.filter((x) => x.status === 'fulfilled').length, 1); ok('two riders at once: one gets it');
 const won = both[0].status === 'fulfilled' ? rider : rider2, lost = won === rider ? rider2 : rider;
 await fails('other rider cannot tick', rpc(lost, 'tick_handover', { o }));
-await rpc(seller, 'tick_handover', { o }); assert.equal((await rpc(seller, 'get_order', { o })).status, 'assigned');
 await fails('code before handover', rpc(won, 'complete_delivery', { o, p_code: code }));
-await rpc(won, 'tick_handover', { o }); const g = await rpc(cust, 'get_order', { o }); assert.equal(g.status, 'picked'); assert.ok(g.rider.phone && g.rider.lat); ok('both ticked, customer sees rider');
+await rpc(won, 'tick_handover', { o }); assert.equal((await rpc(seller, 'get_order', { o })).status, 'assigned'); assert.ok((await rpc(seller, 'get_order', { o })).arrived_at);
+await rpc(seller, 'tick_handover', { o }); const g = await rpc(cust, 'get_order', { o }); assert.equal(g.status, 'picked'); assert.ok(g.rider.phone && g.rider.lat); ok('rider arrived, shop handed over, customer sees rider');
 assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code === '0000' ? '0001' : '0000' }), false);
 assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code }), true); await rpc(seller, 'confirm_cash', { o });
 assert.equal((await seller.from('wallets').select().single()).data.balance, -3); ok('delivered, commission 3');
@@ -139,6 +140,36 @@ await fails('a used bazar stays a bazar', save(admin, { id: B, name: 'বেড�
 await c1.from('profiles').update({ area_id: np1 }).eq('id', await uid(c1)); await rpc(admin, 'admin_merge_places', { p_from: np1, p_to: A });
 assert.equal((await c1.from('profiles').select().single()).data.area_id, A); const merged = (await pub.from('areas').select().eq('id', A).single()).data; assert.ok(merged.aliases.includes('নতুন পাড়া টেস্ট') && merged.fare === 20); ok('merge moves people and keeps the old name findable');
 await fails('customer cannot merge', rpc(cust, 'admin_merge_places', { p_from: A, p_to: B }), /অনুমতি/);
+// ===== 1.2: live queue, early accept, fare =====
+await admin.from('app_settings').update({ evening_add: 0 }).eq('id', true);
+for (const [c, u] of [[rider, R], [rider2, R2]]) { await rpc(c, 'set_rider_areas', { p_areas: [B] }); await rpc(c, 'set_online', { p_on: true, p_lat: 24.081, p_lng: 89.631 }); }
+const Q = (c) => rpc(c, 'rider_queue'), O = (c, o) => rpc(c, 'get_order', { o }), inQ = async (c, o) => (await Q(c)).find((x) => x.id === o);
+const q1 = await place(c1); assert.equal(await inQ(rider, q1), undefined); await rpc(seller, 'accept_order', { o: q1, p_minutes: 60 });
+let row = await inQ(rider, q1); assert.ok(row && !row.taken && !row.packed && row.items.length === 2); ok('queue shows an order as soon as the shop accepts');
+assert.equal(row.customer_name, undefined); assert.equal(row.customer_phone, undefined); ok('queue hides who the customer is');
+await fails('customer cannot read the queue', Q(cust), /অনুমতি/);
+const race = await Promise.allSettled([rider, rider2, r3].map((c) => rpc(c, 'answer_offer', { o: q1, p_yes: true }))); assert.equal(race.filter((x) => x.status === 'fulfilled').length, 1); ok('three riders at once: one lock, one winner');
+const W = [rider, rider2, r3][race.findIndex((x) => x.status === 'fulfilled')], X = W === rider ? rider2 : rider; row = await inQ(X, q1); assert.equal(row.taken, true); assert.equal(row.address, null); ok('others see it as taken');
+await fails('taken order says so', rpc(X, 'answer_offer', { o: q1, p_yes: true }), /আরেকজন/); assert.equal((await O(seller, q1)).status, 'accepted'); assert.ok((await O(seller, q1)).rider.phone); ok('shop gets the rider while packing');
+await rpc(seller, 'mark_ready', { o: q1 }); assert.equal((await O(seller, q1)).status, 'assigned'); await rpc(W, 'tick_handover', { o: q1 }); await rpc(seller, 'tick_handover', { o: q1 }); assert.equal(await inQ(X, q1), undefined); ok('handed over orders leave the queue');
+await rpc(W, 'complete_delivery', { o: q1, p_code: (await O(c1, q1)).code });
+// bargaining
+const q2 = await place(c1); await fails('no bargaining before the shop accepts', rpc(c1, 'propose_fare', { o: q2, p_amount: 10 }), /আর ভাড়া/);
+await rpc(seller, 'accept_order', { o: q2, p_minutes: 60, p_fare: 40, p_reason: '২৫ কেজির বেশি' }); let f2 = await O(c1, q2); assert.deepEqual([f2.fare, f2.fare_ask, f2.fare_by, f2.fare_reason], [20, 40, 'seller', '২৫ কেজির বেশি']); ok('shop asks a new fare while accepting');
+await fails('nobody takes an order without a settled fare', rpc(rider, 'answer_offer', { o: q2, p_yes: true }), /ঠিক হচ্ছে/); await fails('no call without a settled fare', rpc(seller, 'call_riders', { o: q2 }), /ভাড়া/); await fails('stranger cannot bargain', rpc(other, 'propose_fare', { o: q2, p_amount: 5 }), /পাওয়া/); await fails('not twice in a row', rpc(seller, 'propose_fare', { o: q2, p_amount: 50 }), /অপেক্ষা/); await fails('cannot agree with oneself', rpc(seller, 'answer_fare', { o: q2, p_yes: true }), /অন্যজনের/);
+await rpc(c1, 'propose_fare', { o: q2, p_amount: 25 }); await rpc(seller, 'propose_fare', { o: q2, p_amount: 35 }); await rpc(c1, 'propose_fare', { o: q2, p_amount: 30 }); await fails('two rounds at most', rpc(seller, 'propose_fare', { o: q2, p_amount: 33 }), /দুইবার/);
+await rpc(seller, 'answer_fare', { o: q2, p_yes: true }); f2 = await O(c1, q2); assert.deepEqual([f2.fare, f2.fare_by, f2.offers.length], [30, null, 4]); ok('agreed after two rounds');
+await rpc(rider, 'answer_offer', { o: q2, p_yes: true });
+await rpc(rider, 'release_order', { o: q2, p_reason: 'চাকা' }); assert.deepEqual([(await O(seller, q2)).status, (await O(seller, q2)).rider], ['accepted', null]); ok('rider can step back while packing'); await rpc(c1, 'cancel_order', { o: q2 });
+const q3 = await place(c1); await rpc(seller, 'accept_order', { o: q3, p_minutes: 60 }); await rpc(rider, 'answer_offer', { o: q3, p_yes: true }); await fails('shop cannot lower the fare of a rider', rpc(seller, 'propose_fare', { o: q3, p_amount: 10 }), /কমানো/); await rpc(c1, 'propose_fare', { o: q3, p_amount: 15 });
+await fails('a lower fare needs the rider', rpc(seller, 'answer_fare', { o: q3, p_yes: true }), /রাইডার/); await fails('no handover before the fare', rpc(seller, 'tick_handover', { o: q3 }), /ভাড়া/); await rpc(rider, 'answer_fare', { o: q3, p_yes: true }); assert.equal((await O(seller, q3)).fare_rider_ok, true); await rpc(seller, 'answer_fare', { o: q3, p_yes: true }); assert.equal((await O(rider, q3)).fare, 15); ok('rider agrees, shop confirms'); await rpc(c1, 'cancel_order', { o: q3 });
+const q4 = await place(c1); await rpc(seller, 'accept_order', { o: q4, p_minutes: 60, p_fare: 90 }); await rpc(seller, 'mark_ready', { o: q4 }); await rpc(c1, 'answer_fare', { o: q4, p_yes: false }); assert.deepEqual([(await O(c1, q4)).status, (await O(c1, q4)).close_reason], ['cancelled', 'ভাড়ায় মিল হয়নি']); ok('no deal: free cancel, even when packed');
+const q5 = await place(c1); await rpc(seller, 'accept_order', { o: q5, p_minutes: 60, p_fare: 90 }); await rpc(seller, 'answer_fare', { o: q5, p_yes: false }); assert.deepEqual([(await O(c1, q5)).fare, (await O(c1, q5)).fare_by], [20, null]); ok('the shop can take its question back'); await rpc(c1, 'cancel_order', { o: q5 });
+// evening
+const h = new Date(Date.now() + 6 * 3600e3).getUTCHours(); await admin.from('app_settings').update({ evening_add: 7, evening_from: h, evening_to: (h + 2) % 24 }).eq('id', true); const qf = () => rpc(pub, 'quote_fare', { p_shop: S, p_area: A }); assert.equal(await qf(), 27);
+await admin.from('app_settings').update({ evening_from: (h + 3) % 24, evening_to: (h + 5) % 24 }).eq('id', true); assert.equal(await qf(), 20); ok('evening charge only in the evening'); await admin.from('app_settings').update({ evening_from: 18, evening_to: 5, evening_add: 0 }).eq('id', true);
+// up to three at once
+const many = []; for (const c of [c1, c1, cust, cust]) { const x = await place(c); await rpc(seller, 'accept_order', { o: x, p_minutes: 60 }); many.push(x); } for (const x of many.slice(0, 3)) await rpc(rider, 'answer_offer', { o: x, p_yes: true }); await fails('a fourth order at once', rpc(rider, 'answer_offer', { o: many[3], p_yes: true }), /শেষ করুন/); ok('three orders at once'); for (const x of many) await rpc(seller, 'reject_order', { o: x, p_reason: 'টেস্ট শেষ' });
 for (let i = 0; i < 7; i++) await call(mk(), { action: 'login', phone: '01900000003', pin: '999888' });
 await fails('lock after wrong PINs', call(mk(), { action: 'login', phone: '01900000003', pin: PIN }), /১৫ মিনিট/);
 console.log(JSON.stringify(await rpc(admin, 'admin_stats')));

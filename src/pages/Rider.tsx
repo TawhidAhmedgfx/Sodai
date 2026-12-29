@@ -1,18 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bike, ChevronRight, House, ReceiptText, Store } from 'lucide-react';
+import { Bike, ChevronDown, ChevronRight, House, ReceiptText, Store } from 'lucide-react';
 import { rows, rpc, sb } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
-import { bd, bn, clock, day, kmText, statusText, tk } from '../lib/format';
+import { ago, bd, bn, clock, day, kmText, statusText, tk } from '../lib/format';
 import { Bg, getPos, isApp } from '../lib/native';
-import type { Offer, Order } from '../lib/types';
-import { confirm, Empty, Failed, Go, Head, Loading, Switch, toast } from '../ui/kit';
+import type { Order, QueueRow } from '../lib/types';
+import { confirm, Empty, Failed, Go, Head, Loading, Photo, Sheet, Switch, toast } from '../ui/kit';
 import { HomeBar, HomeBody } from '../ui/brand';
 import { Gate, OpenChip } from './Seller';
 
 export function RiderHome() {
   const { me, rider } = useApp(), { act, busy } = useAct(), on = rider!.is_online, ok = me!.status === 'active';
-  const offers = useData(async () => ok && on ? rpc<Offer[]>('rider_offers') : [], [ok, on], 10000);
+  const queue = useData(async () => ok && on ? rpc<QueueRow[]>('rider_queue') : [], [ok, on], 8000);
   const jobs = useData(() => rows<Order[]>(sb.from('orders').select().eq('rider_id', me!.id).is('closed_at', null).order('id')), [me!.id], 15000);
   // In a browser the page itself reports the place. In the Android app the background service does.
   const sent = useRef(0);
@@ -31,12 +31,38 @@ export function RiderHome() {
   return <><HomeBar photo={me!.photo} name={me!.name} sub={<OpenChip on={on} yes="অনলাইন আছেন" no="অফলাইন আছেন" />}><Switch label="অনলাইন" on={on} disabled={busy || (!ok && !on)} set={flip} /></HomeBar><HomeBody><Gate />
     {!!jobs.data?.length && <section className="mb-6 space-y-3"><h2 className="text-lg">হাতের কাজ</h2>{jobs.data.map((o) => <Link key={o.id} to={'/order/' + o.id} className="flex items-center gap-3 rounded-2xl bg-brand-btn p-4 text-white"><div className="min-w-0 flex-1"><b className="block text-lg">{o.status === 'picked' ? `${o.customer_name}, ${o.area_name}` : o.shop_name}</b><span className="opacity-90">{o.status === 'picked' ? `নেবেন ${tk(o.items_total + o.fare)}` : statusText[o.status]}{o.deliver_by && `, ${clock(o.deliver_by)} এর মধ্যে`}</span></div><ChevronRight /></Link>)}</section>}
     {!ok ? null : !on ? <Empty icon={<Bike className="size-8" />} title="ডাক পেতে অনলাইন হন">ওপরের সুইচ চাপুন। অনলাইন থাকলেই শুধু আপনার লোকেশন নেওয়া হবে।</Empty>
-      : offers.error && !offers.data ? <Failed error={offers.error} retry={offers.reload} /> : !offers.data ? <Loading /> : !offers.data.length ? <Empty icon={<Bike className="size-8" />} title="ডাকের অপেক্ষায়">নতুন ডাক এলে শব্দ হবে।</Empty>
-      : <section className="space-y-4"><h2 className="text-lg">নতুন ডাক</h2>{offers.data.map((o) => <div key={o.id} className="card ring-now overflow-hidden"><div className="flex items-center justify-between bg-brand-btn px-4 py-2.5 text-white"><b className="text-2xl">ভাড়া {tk(o.fare)}</b>{o.direct && <b>শুধু আপনাকে ডেকেছে</b>}</div>
-        <div className="space-y-2 p-4"><p className="flex gap-3"><Store className="mt-0.5 size-5 shrink-0 text-brand-ink" /><span><b>{o.shop_name}</b><span className="block text-muted">{[o.shop_address, o.shop_area, kmText(o.km)].filter(Boolean).join(', ')}</span></span></p><p className="flex gap-3"><House className="mt-0.5 size-5 shrink-0 text-good" /><span><b>{o.area_name}</b><span className="block text-muted">{o.address}</span></span></p>
-          <p className="text-muted">{bn(o.items)} ধরনের পণ্য। কাস্টমারের কাছ থেকে নেবেন {tk(o.items_total + o.fare)}</p>
-          <div className="grid grid-cols-[1fr_2fr] gap-3 pt-1"><Go busy={busy} className="btn-line" onClick={() => act(() => rpc('answer_offer', { o: o.id, p_yes: false }))}>না</Go><Go busy={busy} onClick={() => act(() => rpc('answer_offer', { o: o.id, p_yes: true }), 'কাজটি আপনার। দোকানে যান')}>আমি যাব</Go></div></div></div>)}</section>}
+      : queue.error && !queue.data ? <Failed error={queue.error} retry={queue.reload} /> : !queue.data ? <Loading /> : <Queue rows={queue.data} />}
   </HomeBody></>;
+}
+
+const itemsText = (q: QueueRow) => q.items.map((i) => `${i.name} ×${bn(i.qty)}`).join(', ');
+/** Orders that wait for a rider. Calls stand open, the rest folds behind one bar with the newest on it. */
+function Queue({ rows }: { rows: QueueRow[] }) {
+  const { act, busy } = useAct(), [open, setOpen] = useState(false), [see, setSee] = useState<number | null>(null);
+  const free = rows.filter((q) => !q.taken), calls = free.filter((q) => q.called), rest = rows.filter((q) => !calls.includes(q)), top = free.find((q) => !q.called) ?? free[0];
+  const take = (q: QueueRow) => act(async () => { await rpc('answer_offer', { o: q.id, p_yes: true }); setSee(null); }, 'কাজটি আপনার। দোকানে যান');
+  const Take = ({ q, className = 'btn-main' }: { q: QueueRow; className?: string }) => q.taken ? <button disabled className="btn w-full bg-line text-muted">অন্য রাইডার নিয়েছে</button> : q.fare_open ? <button disabled className="btn w-full bg-warn-soft text-warn">ভাড়া ঠিক হচ্ছে</button> : <Go busy={busy} className={className + ' w-full'} onClick={() => take(q)}>আমি যাব</Go>;
+  const where = (q: QueueRow) => <><p className="flex gap-3"><Store className="mt-0.5 size-5 shrink-0 text-brand-ink" /><span><b>{q.shop_name}</b><span className="block text-muted">{[q.shop_address, q.shop_area, kmText(q.km)].filter(Boolean).join(', ')}</span></span></p><p className="flex gap-3"><House className="mt-0.5 size-5 shrink-0 text-good" /><span><b>{q.area_name}</b>{q.address && <span className="block text-muted">{q.address}</span>}</span></p></>;
+  const now = rows.find((q) => q.id === see);
+  if (!rows.length) return <Empty icon={<Bike className="size-8" />} title="এখন কোনো অর্ডার নেই">নতুন কাজ এলে শব্দ হবে।</Empty>;
+  return <>
+    {!!calls.length && <section className="mb-6 space-y-4"><h2 className="text-lg">আপনাকে ডাকছে</h2>{calls.map((q) => <div key={q.id} className="card ring-now overflow-hidden"><div className="flex items-center justify-between bg-brand-btn px-4 py-2.5 text-white"><b className="text-2xl">ভাড়া {tk(q.fare)}</b>{q.direct && <b>শুধু আপনাকে ডেকেছে</b>}</div>
+      <div className="space-y-2 p-4">{where(q)}<button className="py-1 text-left font-semibold text-brand-ink" onClick={() => setSee(q.id)}>{bn(q.items.length)} ধরনের পণ্য, সব দেখুন</button>
+        <div className="grid grid-cols-[1fr_2fr] gap-3"><Go busy={busy} className="btn-line" onClick={() => act(() => rpc('answer_offer', { o: q.id, p_yes: false }))}>না</Go><Take q={q} /></div></div></div>)}</section>}
+    {!!rest.length && <section>
+      <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 rounded-2xl border-2 border-brand bg-card p-4 text-left">
+        <span className="grid size-13 shrink-0 place-items-center rounded-full bg-brand-btn text-2xl font-bold text-white">{bn(free.length)}</span>
+        <span className="min-w-0 flex-1"><b className="block text-lg">{free.length ? 'টি অর্ডার রাইডার খুঁজছে' : 'সব অর্ডার নেওয়া হয়ে গেছে'}</b>{top && <span className="block truncate text-muted">{top.shop_name}, {ago(top.since)}, {tk(top.fare)}</span>}{top && <span className="block truncate text-muted">{itemsText(top)}</span>}</span>
+        <ChevronDown className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} /></button>
+      {open && <div className="mt-3 space-y-3">{rest.map((q) => <div key={q.id} className={`card p-4 ${q.taken ? 'opacity-60 grayscale' : ''}`}>
+        <button className="mb-3 flex w-full items-center gap-3 text-left" onClick={() => setSee(q.id)}><Photo src={q.shop_photo} alt={q.shop_name} className="size-13 shrink-0" /><span className="min-w-0 flex-1"><b className="block truncate text-lg">{q.shop_name}</b><span className="block truncate text-muted">{q.area_name} যাবে, {ago(q.since)}</span><span className="block truncate text-muted">{itemsText(q)}</span></span><b className="text-xl">{tk(q.fare)}</b></button><Take q={q} /></div>)}</div>}</section>}
+    {now && <Sheet title={`অর্ডার #${bd(now.id)}`} onClose={() => setSee(null)}><div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl bg-brand-soft px-4 py-3"><span>আপনার ভাড়া<span className="block text-muted">{now.packed ? 'পণ্য রেডি' : 'দোকানে প্যাকিং চলছে'}</span></span><b className="text-3xl">{tk(now.fare)}</b></div>
+      <div className="space-y-2">{where(now)}</div>
+      <ul className="divide-y divide-line rounded-xl border border-line px-4">{now.items.map((i, k) => <li key={k} className="flex justify-between py-2"><span>{i.name}</span><span className="text-muted">{i.unit} × {bn(i.qty)}</span></li>)}</ul>
+      {now.deliver_by && !now.taken && <p className="text-muted">{clock(now.deliver_by)} এর মধ্যে পৌঁছাতে হবে। কাস্টমারের কাছ থেকে নেবেন {tk(now.items_total + now.fare)}।</p>}
+      <Take q={now} /></div></Sheet>}
+  </>;
 }
 
 export function RiderHistory() {

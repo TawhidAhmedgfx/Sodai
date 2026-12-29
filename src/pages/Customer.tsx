@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, LayoutGrid, MapPin, PackageOpen, ReceiptText
 import { rows, rpc, sb, say } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { clearCart, fillCart, otherShop, setQty, useCart } from '../lib/cart';
-import { bd, bn, day, statusText, tk, tone } from '../lib/format';
+import { bd, bn, day, isEvening, statusText, tk, tone } from '../lib/format';
 import type { Pos } from '../lib/native';
 import type { Order, OrderFull, Product, Shop } from '../lib/types';
 import { CatIcon } from '../ui/art';
@@ -114,7 +114,7 @@ export function CartPage() {
         <PinField label="বাড়ির জায়গা" value={pos} set={setPos} near={area} hint="দিলে রাইডার সহজে খুঁজে পাবে, ভাড়াও দূরত্ব ধরে হবে।" />
         <Field label="দোকানকে কিছু বলবেন?"><input className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="যেমন: পাকা দেখে দেবেন" /></Field>
       </div>
-      <div className="card mb-4 space-y-1.5 p-4"><Line a="পণ্যের দাম" b={tk(total)} /><Line a="রিকশা ভাড়া" b={fare.data == null ? '...' : tk(fare.data)} /><div className="border-t border-line pt-2 text-xl"><Line a={<b>মোট</b>} b={<b>{fare.data == null ? '...' : tk(total + fare.data)}</b>} /></div>{fare.data === null && area ? <p className="font-semibold text-bad">এই জায়গার ভাড়া এখনো ঠিক হয়নি। ওপরে "ম্যাপে দেখাই" চেপে বাড়ির জায়গা দেখালে দূরত্ব ধরে ভাড়া হবে।</p> : <p className="text-muted">জিনিস হাতে পেয়ে রাইডারকে নগদ দেবেন।</p>}</div>
+      <div className="card mb-4 space-y-1.5 p-4"><Line a="পণ্যের দাম" b={tk(total)} /><Line a="রিকশা ভাড়া" b={fare.data == null ? '...' : tk(fare.data)} />{fare.data != null && isEvening(settings) && <p className="text-muted">সন্ধ্যার বাড়তি {tk(settings.evening_add)} সহ</p>}<div className="border-t border-line pt-2 text-xl"><Line a={<b>মোট</b>} b={<b>{fare.data == null ? '...' : tk(total + fare.data)}</b>} /></div>{fare.data === null && area ? <p className="font-semibold text-bad">এই জায়গার ভাড়া এখনো ঠিক হয়নি। ওপরে "ম্যাপে দেখাই" চেপে বাড়ির জায়গা দেখালে দূরত্ব ধরে ভাড়া হবে।</p> : <p className="text-muted">জিনিস হাতে পেয়ে রাইডারকে নগদ দেবেন।</p>}</div>
       <Go busy={busy} className="btn-main w-full text-lg" disabled={gone || closed || !settings.app_open || !area || address.trim().length < 3 || fare.data == null} onClick={order}>{closed ? 'দোকান এখন বন্ধ' : 'অর্ডার করুন'}</Go></>}
   </>;
 }

@@ -5,6 +5,7 @@ import { rpc } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { bd, bn, clock, day, digits, kmText, statusText, tk, tone } from '../lib/format';
 import type { NearRider, OrderFull } from '../lib/types';
+import { Fare, FareStart, FarePick } from '../ui/fare';
 import { MapView, Road, type Pin } from '../ui/art';
 import { askReason, Call, confirm, Empty, Failed, Field, Go, Head, Loading, mmss, Photo, Sheet, toast, useLeft } from '../ui/kit';
 import { Line, reorder } from './Customer';
@@ -21,6 +22,7 @@ export default function OrderPage() {
     <div className="space-y-4">
       {(live || o.status === 'delivered') && <Road o={o} />}
       <Now o={o} role={role} />
+      {live && o.fare_by && <Fare o={o} role={role} />}
       {role === 'seller' && <SellerWork o={o} />}{role === 'rider' && <RiderWork o={o} />}{role === 'customer' && <CustomerWork o={o} />}{role === 'admin' && <AdminWork o={o} />}
       <People o={o} role={role} />
       {live && <Track o={o} />}
@@ -44,7 +46,8 @@ function CustomerWork({ o }: { o: OrderFull }) {
   const other = ['rejected', 'expired', 'cancelled'].includes(o.status);
   return <>
     {o.code && ['assigned', 'picked'].includes(o.status) && <div className="mb-6 rounded-2xl bg-brand-btn p-5 text-center text-white"><p>জিনিস বুঝে পেয়ে রাইডারকে এই কোড বলুন</p><b className="mt-1 block pl-[.35em] text-5xl tracking-[.35em]">{bd(o.code)}</b></div>}
-    {['placed', 'accepted'].includes(o.status) && <Go busy={busy} className="btn-bad w-full" onClick={async () => { const w = await askReason('অর্ডার বাতিল করবেন?', custNo, 'বাতিল করুন'); if (w) act(() => rpc('cancel_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); }}>অর্ডার বাতিল করুন</Go>}
+    {['accepted', 'ready', 'assigned'].includes(o.status) && !o.fare_by && <div className="card px-4 py-1"><FareStart o={o} role="customer" /></div>}
+    {['placed', 'accepted'].includes(o.status) && o.fare_by !== 'seller' && <Go busy={busy} className="btn-bad w-full" onClick={async () => { const w = await askReason('অর্ডার বাতিল করবেন?', custNo, 'বাতিল করুন'); if (w) act(() => rpc('cancel_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); }}>অর্ডার বাতিল করুন</Go>}
     {o.closed_at && <div className="grid gap-3">
       {other && <Link to={'/?q=' + encodeURIComponent(o.items[0].name)} className="btn btn-main">অন্য দোকানে খুঁজুন</Link>}
       <Go busy={busy} className={other ? 'btn-line' : 'btn-main'} onClick={() => act(async () => { await reorder(o.id); go('/cart'); })}>আবার অর্ডার করুন</Go></div>}
@@ -52,17 +55,22 @@ function CustomerWork({ o }: { o: OrderFull }) {
 }
 
 function SellerWork({ o }: { o: OrderFull }) {
-  const { act, busy } = useAct(), { settings } = useApp(), [mins, setMins] = useState<number | null>(null), [pick, setPick] = useState(false);
-  const no = <Go busy={busy} className="btn-bad" onClick={async () => { const w = await askReason('অর্ডার নেবেন না?', sellerNo, 'বাতিল করুন', 'কাস্টমার কারণটা দেখতে পাবে।'); if (w) act(() => rpc('reject_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); }}>নেব না</Go>;
-  const m = mins ?? settings.delivery_minutes, waiting = useLeft(o.status === 'ready' ? o.called_at : null);
+  const { act, busy } = useAct(), { settings } = useApp(), [mins, setMins] = useState<number | null>(null), [pick, setPick] = useState(false), [ask, setAsk] = useState<{ fare: number; reason: string } | null>(null);
+  const drop = async () => { const w = await askReason(o.status === 'placed' ? 'অর্ডার নেবেন না?' : 'অর্ডার বাতিল করবেন?', sellerNo, 'বাতিল করুন', 'কাস্টমার কারণটা দেখতে পাবে।'); if (w) act(() => rpc('reject_order', { o: o.id, p_reason: w }), 'অর্ডার বাতিল হয়েছে'); };
+  const no = <Go busy={busy} className="btn-bad" onClick={drop}>নেব না</Go>;
+  const m = mins ?? settings.delivery_minutes, waiting = useLeft(o.called_at);
   if (o.status === 'placed') return <div className="card p-4"><p className="mb-2 font-semibold">কত মিনিটে পৌঁছে দিতে পারবেন?</p><div className="mb-4 flex flex-wrap gap-2">{[...new Set([30, 45, 60, 90, settings.delivery_minutes])].sort((a, b) => a - b).map((x) => <button key={x} aria-pressed={x === m} className={`btn btn-sm ${x === m ? 'btn-on' : 'btn-line'}`} onClick={() => setMins(x)}>{bn(x)} মিনিট</button>)}</div>
-    <div className="grid grid-cols-[1fr_2fr] gap-3">{no}<Go busy={busy} onClick={() => act(() => rpc('accept_order', { o: o.id, p_minutes: m }), 'অর্ডার গ্রহণ করেছেন')}>গ্রহণ করুন</Go></div></div>;
-  if (o.status === 'accepted') return <div className="grid grid-cols-[1fr_2fr] gap-3">{no}<Go busy={busy} onClick={() => act(() => rpc('mark_ready', { o: o.id }), 'এখন রাইডার ডাকুন')}><Check />প্যাকিং শেষ, রেডি</Go></div>;
-  if (o.status === 'ready') return <div className="card space-y-3 p-4">
-    {o.called_at && <p className="font-medium">{o.call_rider ? 'একজন রাইডারকে ডাকা হয়েছে' : 'কাছের সব রাইডারকে ডাকা হয়েছে'}, {mmss(waiting)} মিনিট আগে</p>}
-    <Go busy={busy} className="btn-main w-full" onClick={async () => { const n = await act(() => rpc<number>('call_riders', { o: o.id })); if (n !== undefined) toast(n ? `${bn(n)} জন রাইডার ডাক পেয়েছে` : 'এখন কোনো রাইডার ফ্রি নেই', n ? 'যে আগে ধরবে, সে আসবে' : 'কেউ অনলাইনে এলে ডাকটা দেখতে পাবে'); }}><Users />{o.called_at ? 'সবাইকে আবার ডাকুন' : 'কাছের রাইডার ডাকুন'}</Go>
-    <div className="grid grid-cols-[1fr_2fr] gap-3">{no}<button className="btn btn-line" onClick={() => setPick(true)}>নিজে একজন বাছুন</button></div>{pick && <Riders o={o} close={() => setPick(false)} />}</div>;
-  if (o.status === 'assigned') return <Handover o={o} mine={!!o.seller_tick} text="রাইডারকে পণ্য দিয়েছি" />;
+    <FarePick o={o} value={ask} set={setAsk} />
+    <div className="mt-4 grid grid-cols-[1fr_2fr] gap-3">{no}<Go busy={busy} onClick={() => act(() => rpc('accept_order', { o: o.id, p_minutes: m, p_fare: ask?.fare ?? null, p_reason: ask?.reason ?? null }), ask ? 'গ্রহণ করেছেন। ভাড়ার কথা কাস্টমারকে জানানো হয়েছে' : 'অর্ডার গ্রহণ করেছেন')}>গ্রহণ করুন</Go></div></div>;
+  const call = <><Go busy={busy} disabled={!!o.fare_by} className={o.status === 'ready' ? 'btn-main w-full' : 'btn-line w-full'} onClick={async () => { const n = await act(() => rpc<number>('call_riders', { o: o.id })); if (n !== undefined) toast(n ? `${bn(n)} জন রাইডার ডাক পেয়েছে` : 'এখন কোনো রাইডার ফ্রি নেই', n ? 'যে আগে ধরবে, সে আসবে' : 'কেউ অনলাইনে এলে অর্ডারটা দেখতে পাবে'); }}><Users />{o.called_at ? 'সবাইকে আবার ডাকুন' : 'কাছের রাইডার ডাকুন'}</Go>
+    <button disabled={!!o.fare_by} className="w-full py-2 font-semibold text-brand-ink disabled:opacity-50" onClick={() => setPick(true)}>নিজে একজন বাছুন</button>{pick && <Riders o={o} close={() => setPick(false)} />}</>;
+  const said = !o.rider && o.called_at && <p className="font-medium">{o.call_rider ? 'একজন রাইডারকে ডাকা হয়েছে' : 'কাছের সব রাইডারকে ডাকা হয়েছে'}, {mmss(waiting)} মিনিট আগে</p>;
+  if (o.status === 'accepted' || o.status === 'ready' || o.status === 'assigned') return <div className="card space-y-3 p-4">
+    {o.rider ? <p className="flex items-center gap-2 font-semibold text-good"><Check />{o.arrived_at ? 'রাইডার দোকানে পৌঁছেছে' : 'রাইডার ঠিক হয়েছে, আসছে'}</p> : <p className="text-muted">{o.fare_by ? 'ভাড়া ঠিক হলে রাইডাররা অর্ডারটা নিতে পারবে।' : 'অর্ডারটা রাইডারদের তালিকায় আছে। তাড়া থাকলে ডাক দিন।'}</p>}{said}
+    {o.status === 'accepted' && <Go busy={busy} className="btn-main w-full" onClick={() => act(() => rpc('mark_ready', { o: o.id }), 'প্যাকিং শেষ')}><Check />প্যাকিং শেষ, রেডি</Go>}
+    {o.rider && (o.status === 'assigned' || o.arrived_at) && <Go busy={busy} disabled={!!o.fare_by} className={o.status === 'assigned' ? 'btn-main w-full' : 'btn-line w-full'} onClick={async () => { if (await confirm('রাইডারকে পণ্য দিয়ে দিয়েছেন?', `${o.rider!.name}, ${bn(o.items.length)} ধরনের পণ্য`, 'দিয়ে দিয়েছি')) act(() => rpc('tick_handover', { o: o.id }), 'অর্ডার রাস্তায়'); }}>রাইডারকে দিয়ে দিয়েছি</Go>}
+    {!o.rider && call}
+    <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2">{!o.fare_by && <FareStart o={o} role="seller" />}{o.rider ? <Change o={o} /> : <button disabled={busy} className="py-2 font-semibold text-bad" onClick={drop}>অর্ডার বাতিল</button>}</div></div>;
   if (o.status === 'delivered' && !o.cash_settled_at) return <Go busy={busy} className="btn-main w-full" onClick={async () => { if (await confirm(`${tk(o.items_total)} হাতে পেয়েছেন?`, `${o.rider?.name} এর কাছ থেকে টাকা গুনে নিন।`, 'পেয়েছি')) act(() => rpc('confirm_cash', { o: o.id }), 'হিসাব মিলেছে'); }}>রাইডারের কাছ থেকে {tk(o.items_total)} পেয়েছি</Go>;
   return null;
 }
@@ -73,16 +81,15 @@ function Riders({ o, close }: { o: OrderFull; close: () => void }) {
     {pins.length > 0 && <MapView pins={pins} className="mb-3 h-48" />}
     <div className="divide-y divide-line">{d.data.map((r) => <div key={r.id} className="flex items-center gap-3 py-3"><Photo round src={r.photo} alt={r.name} className="size-12" /><div className="min-w-0 flex-1"><b className="block truncate">{r.name}</b><span className="text-muted">{[r.vehicle, kmText(r.km)].filter(Boolean).join(', ')}</span></div><Go busy={busy} className="btn-main btn-sm" onClick={() => act(() => rpc('call_riders', { o: o.id, p_rider: r.id }), r.name + ' কে ডাকা হয়েছে').then(close)}>ডাকুন</Go></div>)}</div></>}</Sheet>;
 }
-function Handover({ o, mine, text }: { o: OrderFull; mine: boolean; text: string }) {
-  const { act, busy } = useAct();
-  return <div className="card space-y-3 p-4"><p className="text-muted">পণ্য হাতবদলের সময় দোকানদার আর রাইডার দুজনেই টিক দেবেন।</p>
-    {mine ? <p className="flex items-center gap-2 font-semibold text-good"><Check />আপনি টিক দিয়েছেন। অন্যজনের টিকের অপেক্ষা</p> : <Go busy={busy} className="btn-main w-full" onClick={() => act(() => rpc('tick_handover', { o: o.id }), 'টিক দেওয়া হয়েছে')}><Check />{text}</Go>}
-    <button disabled={busy} className="py-2 font-semibold text-bad" onClick={async () => { const w = await askReason('রাইডার বদলাবেন?', ['গাড়ি নষ্ট', 'আসতে দেরি হচ্ছে', 'অন্য কাজ পড়েছে'], 'বদলান', 'অর্ডারটি আবার রাইডার খোঁজার ধাপে যাবে।'); if (w) act(() => rpc('release_order', { o: o.id, p_reason: w }), 'রাইডার বাদ দেওয়া হয়েছে'); }}>রাইডার বদলাতে চাই</button></div>;
+function Change({ o }: { o: OrderFull }) {
+  const { act, busy } = useAct(), { me } = useApp(), mine = me!.role === 'rider';
+  return <button disabled={busy} className="py-2 font-semibold text-bad" onClick={async () => { const w = await askReason(mine ? 'কাজটি ছেড়ে দেবেন?' : 'রাইডার বদলাবেন?', mine ? ['গাড়ি নষ্ট', 'অন্য কাজ পড়েছে', 'অনেক দূর'] : ['আসতে দেরি হচ্ছে', 'ফোন ধরছে না'], mine ? 'ছেড়ে দিন' : 'বদলান', 'অর্ডারটি আবার রাইডার খোঁজার ধাপে যাবে।'); if (w) act(() => rpc('release_order', { o: o.id, p_reason: w }), mine ? 'কাজটি ছেড়ে দিয়েছেন' : 'রাইডার বাদ দেওয়া হয়েছে'); }}>{mine ? 'যেতে পারব না' : 'রাইডার বদলাতে চাই'}</button>;
 }
 
 function RiderWork({ o }: { o: OrderFull }) {
   const { act, busy } = useAct(), [code, setCode] = useState('');
-  if (o.status === 'assigned') return <Handover o={o} mine={!!o.rider_tick} text="পণ্য বুঝে পেয়েছি" />;
+  if (o.status === 'accepted' || o.status === 'assigned') return <div className="card space-y-3 p-4"><p className="font-medium">{o.arrived_at ? (o.status === 'accepted' ? 'দোকানে প্যাকিং চলছে। একটু অপেক্ষা করুন।' : 'পণ্য গুনে বুঝে নিন। দোকানদার "দিয়ে দিয়েছি" চাপলেই রওনা হতে পারবেন।') : o.status === 'accepted' ? 'দোকানে যান, প্যাকিং চলছে।' : 'পণ্য রেডি, দোকানে যান।'}</p>
+    {o.arrived_at ? <p className="flex items-center gap-2 font-semibold text-good"><Check />দোকানকে জানানো হয়েছে</p> : <Go busy={busy} className="btn-main w-full" onClick={() => act(() => rpc('tick_handover', { o: o.id }), 'দোকানকে জানানো হয়েছে')}>দোকানে পৌঁছেছি</Go>}<Change o={o} /></div>;
   if (o.status !== 'picked') return o.status === 'delivered' && !o.cash_settled_at ? <p className="rounded-xl bg-warn-soft px-4 py-3 font-medium">দোকানকে {tk(o.items_total)} দিন। দোকানদার টিক দিলে হিসাব শেষ।</p> : null;
   return <div className="card space-y-4 p-4"><div className="text-center"><p className="text-muted">কাস্টমারের কাছ থেকে নগদ নিন</p><b className="text-4xl">{tk(o.items_total + o.fare)}</b><p className="text-muted">দোকানের {tk(o.items_total)}, আপনার ভাড়া {tk(o.fare)}</p></div>
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); act(async () => { if (!(await rpc<boolean>('complete_delivery', { o: o.id, p_code: code }))) { setCode(''); throw new Error('কোড মেলেনি। কাস্টমারের অ্যাপে কোডটি দেখে নিন'); } }, 'ডেলিভারি শেষ'); }}>
@@ -120,7 +127,7 @@ function Bill({ o, role }: { o: OrderFull; role: string }) {
     <div className="space-y-1 border-t border-line pt-3"><Line a="পণ্যের দাম" b={tk(o.items_total)} /><Line a="রিকশা ভাড়া" b={tk(o.fare)} /><div className="text-lg font-bold"><Line a="মোট নগদ" b={tk(o.items_total + o.fare)} /></div>{o.commission > 0 && (role === 'seller' || role === 'admin') && <div className="text-muted"><Line a="Sodai কমিশন (ওয়ালেট থেকে)" b={tk(o.commission)} /></div>}</div></div>;
 }
 function Steps({ o }: { o: OrderFull }) {
-  const s: [string, string | null][] = [['অর্ডার হয়েছে', o.created_at], ['দোকান গ্রহণ করেছে', o.accepted_at], ['প্যাকিং শেষ', o.ready_at], ['রাইডার ঠিক হয়েছে', o.assigned_at], ['রওনা হয়েছে', o.picked_at], ['পৌঁছে গেছে', o.delivered_at], ['দোকান টাকা পেয়েছে', o.cash_settled_at]];
-  const done = s.filter(([, t]) => t);
+  const s: [string, string | null][] = [['অর্ডার হয়েছে', o.created_at], ['দোকান গ্রহণ করেছে', o.accepted_at], ['প্যাকিং শেষ', o.ready_at], ['রাইডার ঠিক হয়েছে', o.assigned_at], ['রাইডার দোকানে পৌঁছেছে', o.arrived_at], ['রওনা হয়েছে', o.picked_at], ['পৌঁছে গেছে', o.delivered_at], ['দোকান টাকা পেয়েছে', o.cash_settled_at]];
+  const done = s.filter(([, t]) => t).sort((a, b) => +new Date(a[1]!) - +new Date(b[1]!));
   return <ol className="card space-y-2 p-4">{done.map(([t, at]) => <li key={t} className="flex items-center gap-3"><Check className="size-5 text-good" /><span className="flex-1">{t}</span><span className="text-muted">{clock(at!)}</span></li>)}</ol>;
 }

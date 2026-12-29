@@ -91,7 +91,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNotes(data as Note[]);
       if (data[0]) last.current = data[0].id; else last.current ||= -1;
       if (!first && fresh.length) {
-        for (const n of fresh.slice(0, 3)) toast(n.title, n.body, n.order_id ? '/order/' + n.order_id : undefined);
+        // The open order page shows its own news
+        for (const n of fresh.slice(0, 3)) if (!n.order_id || location.hash !== '#/order/' + n.order_id) toast(n.title, n.body, n.order_id ? '/order/' + n.order_id : undefined);
         if (sound.current && document.visibilityState === 'visible') ding(fresh.some((n) => ['new_order', 'offer'].includes(n.kind)) ? 3 : 1);
         refresh();
       }

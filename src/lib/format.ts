@@ -18,11 +18,18 @@ export const day = (t: string) => {
   const d = new Date(t), now = new Date();
   return d.toDateString() === now.toDateString() ? `আজ ${clock(t)}` : `${d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}, ${clock(t)}`;
 };
+/** How long ago, in short words */
+export const ago = (t: string) => { const m = Math.max(0, Math.floor((Date.now() - +new Date(t)) / 60000)); return m < 1 ? 'এইমাত্র' : m < 60 ? `${bn(m)} মিনিট আগে` : `${bn(Math.floor(m / 60))} ঘণ্টা আগে`; };
 export const statusText: Record<OrderStatus, string> = {
   placed: 'দোকানের সাড়ার অপেক্ষা', accepted: 'প্যাকিং চলছে', ready: 'রেডি, রাইডার লাগবে', assigned: 'রাইডার দোকানে যাচ্ছে', picked: 'রাস্তায়',
   delivered: 'পৌঁছে গেছে', rejected: 'দোকান নেয়নি', expired: 'দোকান সাড়া দেয়নি', cancelled: 'বাতিল', returned: 'ফেরত গেছে',
 };
-export const tone = (s: OrderStatus) => s === 'delivered' ? 'bg-good-soft text-good' : ['rejected', 'expired', 'cancelled', 'returned'].includes(s) ? 'bg-bad-soft text-bad' : 'bg-nil-soft text-nil-ink';
+export const tone = (s: OrderStatus) => s === 'delivered' ? 'bg-good-soft text-good' : ['rejected', 'expired', 'cancelled', 'returned'].includes(s) ? 'bg-bad-soft text-bad' : 'bg-brand-soft text-brand-ink';
 export const roleText = { customer: 'কাস্টমার', seller: 'সেলার', rider: 'রাইডার', admin: 'অ্যাডমিন' };
 export const accText = { active: 'চালু', pending: 'অনুমোদন বাকি', restricted: 'সাময়িক বন্ধ', banned: 'ব্যান' };
 export const accTone = { active: 'bg-good-soft text-good', pending: 'bg-warn-soft text-ink', restricted: 'bg-bad-soft text-bad', banned: 'bg-bad-soft text-bad' };
+/** Is the evening charge on now? Same rule as private.is_evening() in the database */
+export const isEvening = (s: { evening_from: number; evening_to: number; evening_add: number }) => {
+  const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Dhaka' }).format(new Date())), { evening_from: a, evening_to: b } = s;
+  return s.evening_add > 0 && a !== b && (a > b ? h >= a || h < b : h >= a && h < b);
+};

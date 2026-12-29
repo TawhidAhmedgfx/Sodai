@@ -11,6 +11,7 @@ export interface Settings {
   app_open: boolean; notice: string; fare_base: number; fare_per_km: number; fare_min: number; accept_minutes: number; delivery_minutes: number;
   commission: { upto: number | null; fee: number }[]; wallet_floor: number; wallet_enabled: boolean; warn_limit: number; bkash_number: string; support_phone: string;
   banned_words: string[]; apk_version: number; apk_url: string;
+  evening_from: number; evening_to: number; evening_add: number; fare_tiers: { name: string; add: number }[]; rider_max: number;
 }
 export interface Profile {
   id: string; role: Role; name: string; phone: string; phone2: string | null; father_name: string | null; local_name: string | null;
@@ -29,14 +30,21 @@ export interface Order {
   area_name: string; address: string; lat: number | null; lng: number | null; note: string | null; items_total: number; fare: number; commission: number;
   accept_by: string; deliver_by: string | null; call_rider: string | null; called_at: string | null; seller_tick: string | null; rider_tick: string | null;
   accepted_at: string | null; ready_at: string | null; assigned_at: string | null; picked_at: string | null; delivered_at: string | null; cash_settled_at: string | null;
-  closed_at: string | null; close_reason: string | null; created_at: string;
+  closed_at: string | null; close_reason: string | null; created_at: string; arrived_at: string | null;
+  /** An open question about the fare: how much, who asked, until when */
+  fare_ask: number | null; fare_by: 'seller' | 'customer' | null; fare_until: string | null; fare_reason: string | null; fare_rider_ok: boolean;
 }
 export interface OrderFull extends Order {
-  now: string; code: string | null;
+  now: string; code: string | null; offers: { side: 'seller' | 'customer'; amount: number; at: string }[];
   items: { id: number; product_id: number | null; name: string; unit: string; photo: string | null; price: number; qty: number }[];
   shop: { name: string; photo: string | null; address: string | null; area: string; lat: number | null; lng: number | null; phone: string; category_id: number };
   rider: { name: string; photo: string | null; phone: string; vehicle: string; lat?: number | null; lng?: number | null; seen_at?: string | null } | null;
 }
 export interface Note { id: number; title: string; body: string; kind: string; order_id: number | null; read: boolean; created_at: string }
 export interface NearRider { id: string; name: string; photo: string | null; vehicle: string; km: number | null }
-export interface Offer { id: number; shop_name: string; shop_area: string; shop_address: string | null; area_name: string; address: string; fare: number; items_total: number; items: number; km: number | null; called_at: string; deliver_by: string | null; direct: boolean }
+/** One row of the rider's live list */
+export interface QueueRow {
+  id: number; shop_name: string; shop_photo: string | null; shop_area: string; shop_address: string | null; shop_lat: number | null; shop_lng: number | null; area_name: string; address: string | null;
+  fare: number; fare_open: boolean; items_total: number; km: number | null; trip_km: number | null; since: string; called: boolean; direct: boolean; deliver_by: string | null; packed: boolean; taken: boolean;
+  items: { name: string; unit: string; qty: number }[];
+}
