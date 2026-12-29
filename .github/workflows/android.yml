@@ -24,7 +24,23 @@ jobs:
         with: { name: apk, path: android/app/build/outputs/apk/release/app-release-unsigned.apk }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: pip install websocket-client
+        if: contains(github.event.head_commit.message, '[phone]')
+      # The release build itself, signed the same way as the real one but with a throwaway key
+      - run: |
+          B=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          keytool -genkeypair -keystore t.jks -storepass throwaway -alias t -keyalg RSA -keysize 4096 -validity 30 -dname CN=test
+          $B/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk al.apk
+          $B/apksigner sign --ks t.jks --ks-pass pass:throwaway --min-sdk-version 23 --v1-signing-enabled true --out new.apk al.apk
+          $B/apksigner sign --ks t.jks --ks-pass pass:throwaway --out old.apk al.apk
       - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash tests/install.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: contains(github.event.head_commit.message, '[phone]')
         with:
           api-level: 34
           target: google_apis
