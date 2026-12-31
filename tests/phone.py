@@ -105,6 +105,7 @@ def body():
     except Exception: attach(); return ''
 def fresh(): adb('shell', 'am', 'force-stop', APP); adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity'); time.sleep(6); wait('app opens again', lambda: attach() and len(body()) > 40, 60)
 def version(v):
+    v = v.translate(str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯'))
     def f():
         t = body()
         if 'মুখে বলে' in t: return 'Sodai ' + v in t
