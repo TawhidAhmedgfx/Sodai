@@ -1,3 +1,4 @@
+import { isEn } from '../../lang';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Bell, Bike, Boxes, ChartNoAxesColumn, ClipboardList, History, LayoutGrid, Map as MapI, PackageCheck, Radar, Settings2, Sheet, Store, Tags, UserRound, UsersRound, Wallet } from 'lucide-react';
 import { rpc } from '../../lib/api';
@@ -73,6 +74,6 @@ function Today({ s }: { s: Stats }) {
     <div className="grid gap-5 md:grid-cols-2">
       <section className="card p-5"><p className="text-muted">আজকের বিক্রি</p><b className="mb-2 block text-4xl text-brand-ink">{tk(v('today_sales'))}</b><Fact a="আজ অর্ডার" b={bn(v('today_orders'))} /><Fact a="আজ পৌঁছেছে" b={bn(v('today_delivered'))} />{settings.wallet_enabled ? <><Fact a="আজকের কমিশন" b={tk(v('today_commission'))} /><Fact a="মোট কমিশন" b={tk(v('total_commission'))} /></> : <Fact a="কমিশন" b="এখন ফ্রি" />}</section>
       <section className="card p-5"><Fact a="চলমান অর্ডার" b={bn(v('running'))} /><Fact a="খোলা দোকান" b={`${bn(v('open_shops'))} / ${bn(v('sellers'))}`} /><Fact a="অনলাইন রাইডার" b={`${bn(v('online_riders'))} / ${bn(v('riders'))}`} /><Fact a="কাস্টমার" b={bn(v('customers'))} /></section>
-      <section className="card p-5 md:col-span-2"><h2 className="mb-3 text-lg">৭ দিনের ডেলিভারি</h2><div className="flex h-40 items-end gap-2">{s.days.map((d) => <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className="font-semibold">{bn(d.orders)}</span><div className="w-full max-w-10 rounded-t bg-brand-btn" style={{ height: `${(d.orders / max) * 70}%`, minHeight: 2 }} /><span className="text-sm text-muted">{new Date(d.day + 'T00:00').toLocaleDateString('bn-BD', { weekday: 'short' })}</span></div>)}</div></section>
+      <section className="card p-5 md:col-span-2"><h2 className="mb-3 text-lg">৭ দিনের ডেলিভারি</h2><div className="flex h-40 items-end gap-2">{s.days.map((d) => <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><span className="font-semibold">{bn(d.orders)}</span><div className="w-full max-w-10 rounded-t bg-brand-btn" style={{ height: `${(d.orders / max) * 70}%`, minHeight: 2 }} /><span className="text-sm text-muted">{new Date(d.day + 'T00:00').toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', { weekday: 'short' })}</span></div>)}</div></section>
     </div></>;
 }

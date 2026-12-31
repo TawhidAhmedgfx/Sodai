@@ -1,6 +1,8 @@
+import { KILO, PIECE, UNITS } from '../lib/stored';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardList, ClockAlert, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { tx, unitText } from '../lang';
 import { rows, rpc, sb, say } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { bd, bn, day, digits, tk } from '../lib/format';
@@ -14,7 +16,7 @@ export function Gate() {
   const { me, settings } = useApp();
   if (me!.status === 'active') return null;
   return <div className={`mb-5 rounded-2xl p-5 ${me!.status === 'pending' ? 'bg-warn-soft' : 'bg-bad-soft'}`}><h2 className="flex items-center gap-2 text-lg"><ClockAlert />{me!.status === 'pending' ? 'অনুমোদনের অপেক্ষায়' : 'অ্যাকাউন্ট সাময়িক বন্ধ'}</h2>
-    <p className="mt-1">{me!.status === 'pending' ? (me!.role === 'seller' ? 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে পণ্য তুলে রাখতে পারেন।' : 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে "আমি" পাতায় নিজের ছবি দিয়ে রাখুন।') : `কারণ: ${me!.status_reason ?? '-'}`}</p>
+    <p className="mt-1">{me!.status === 'pending' ? (me!.role === 'seller' ? 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে পণ্য তুলে রাখতে পারেন।' : 'অ্যাডমিন আপনার তথ্য দেখছে। এর মধ্যে "আমি" পাতায় নিজের ছবি দিয়ে রাখুন।') : `কারণ: ${tx(me!.status_reason ?? "") || '-'}`}</p>
     {settings.support_phone && <a className="mt-2 inline-block font-semibold text-brand-ink" href={'tel:' + settings.support_phone}>অ্যাডমিনকে ফোন: {bd(settings.support_phone)}</a>}</div>;
 }
 
@@ -48,26 +50,26 @@ export function SellerProducts() {
   const { me, shop, cats } = useApp(), [edit, setEdit] = useState<Partial<Product> | null>(null), [q, setQ] = useState(''), { act } = useAct();
   const d = useData(() => rows<Product[]>(sb.from('products').select().eq('shop_id', me!.id).order('id', { ascending: false })), [me!.id]);
   const list = d.data?.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
-  return <><Head title="আমার পণ্য"><button data-guide="new-product" className="btn btn-main btn-sm" onClick={() => setEdit({ category_id: shop!.category_id, unit: '১ কেজি', in_stock: true, keywords: '' })}><Plus className="size-5" />নতুন পণ্য</button></Head>
+  return <><Head title="আমার পণ্য"><button data-guide="new-product" className="btn btn-main btn-sm" onClick={() => setEdit({ category_id: shop!.category_id, unit: KILO, in_stock: true, keywords: '' })}><Plus className="size-5" />নতুন পণ্য</button></Head>
     {(d.data?.length ?? 0) > 6 && <input type="search" className="input mb-4" placeholder="নিজের পণ্য খুঁজুন" aria-label="নিজের পণ্য খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} />}
     {d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !list ? <Loading /> : !d.data!.length ? <Empty icon={<Package className="size-8" />} title="এখনো পণ্য তোলেননি">ছবি আর দাম দিয়ে প্রথম পণ্যটি যোগ করুন।</Empty>
       : <div className="card divide-y divide-line">{list.map((p) => <div key={p.id} className="flex items-center gap-3 p-3"><Photo src={p.photo} alt={p.name} className="size-16 shrink-0" />
-        <button className="min-w-0 flex-1 text-left" disabled={p.status === 'banned'} onClick={() => setEdit(p)}><b className="block truncate">{p.name}</b><span className="flex items-center gap-1.5 text-muted"><b className="text-ink">{tk(p.price)}</b> {p.unit} {p.status !== 'banned' && <Pencil className="size-4" />}</span>
-          {p.status === 'pending' && <span className="chip bg-warn-soft">অ্যাডমিন দেখছে</span>}{p.status === 'banned' && <span className="block text-bad">বন্ধ করা হয়েছে: {p.status_reason}</span>}</button>
+        <button className="min-w-0 flex-1 text-left" disabled={p.status === 'banned'} onClick={() => setEdit(p)}><b className="block truncate">{p.name}</b><span className="flex items-center gap-1.5 text-muted"><b className="text-ink">{tk(p.price)}</b> {unitText(p.unit)} {p.status !== 'banned' && <Pencil className="size-4" />}</span>
+          {p.status === 'pending' && <span className="chip bg-warn-soft">অ্যাডমিন দেখছে</span>}{p.status === 'banned' && <span className="block text-bad">বন্ধ করা হয়েছে: {tx(p.status_reason ?? '')}</span>}</button>
         {p.status !== 'banned' && <label className="text-center text-[.875rem] text-muted"><Switch label={p.name + ' আছে'} on={p.in_stock} set={(v) => act(async () => { const { error } = await sb.from('products').update({ in_stock: v }).eq('id', p.id); if (error) throw new Error(say(error)); })} /><span className="block">{p.in_stock ? 'আছে' : 'নেই'}</span></label>}</div>)}</div>}
     {edit && <Edit p={edit} cats={cats.filter((c) => c.active)} close={() => setEdit(null)} />}</>;
 }
 function Edit({ p, cats, close }: { p: Partial<Product>; cats: { id: number; name: string; needs_review: boolean }[]; close: () => void }) {
   const { me } = useApp(), { act, busy } = useAct(), [f, setF] = useState(p), set = (v: Partial<Product>) => setF((o) => ({ ...o, ...v }));
   const save = async () => { const ok = await act(async () => {
-    const row = { name: f.name!.trim(), unit: f.unit!.trim() || '১ পিস', price: f.price, category_id: f.category_id, photo: f.photo ?? null, keywords: f.keywords ?? '', in_stock: f.in_stock };
+    const row = { name: f.name!.trim(), unit: f.unit!.trim() || PIECE, price: f.price, category_id: f.category_id, photo: f.photo ?? null, keywords: f.keywords ?? '', in_stock: f.in_stock };
     const { error } = f.id ? await sb.from('products').update(row).eq('id', f.id) : await sb.from('products').insert({ ...row, shop_id: me!.id });
     if (error) throw new Error(say(error)); return true;
   }, f.id ? 'বদল সেভ হয়েছে' : 'পণ্য যোগ হয়েছে'); if (ok) close(); };
   return <Sheet title={f.id ? 'পণ্য বদলান' : 'নতুন পণ্য'} onClose={close}><form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
     <div className="text-center"><PickPhoto uid={me!.id} src={f.photo ?? null} label="পণ্যের ছবি" onDone={(photo) => set({ photo })} /></div>
     <Field label="পণ্যের নাম"><input className="input" value={f.name ?? ''} maxLength={100} onChange={(e) => set({ name: e.target.value })} placeholder="যেমন: মিনিকেট চাল" /></Field>
-    <div className="grid grid-cols-2 gap-3"><Field label="দাম (টাকা)"><input className="input" inputMode="numeric" value={f.price ?? ''} onChange={(e) => set({ price: Number(digits(e.target.value).slice(0, 7)) || undefined })} /></Field><Field label="কতটুকুর দাম"><input className="input" value={f.unit ?? ''} maxLength={40} list="units" onChange={(e) => set({ unit: e.target.value })} /><datalist id="units">{['১ কেজি', '৫০০ গ্রাম', '২৫০ গ্রাম', '১ লিটার', '১ পিস', '১ হালি', '১ ডজন', '১ প্যাকেট', '১ পাতা'].map((u) => <option key={u} value={u} />)}</datalist></Field></div>
+    <div className="grid grid-cols-2 gap-3"><Field label="দাম (টাকা)"><input className="input" inputMode="numeric" value={f.price ?? ''} onChange={(e) => set({ price: Number(digits(e.target.value).slice(0, 7)) || undefined })} /></Field><Field label="কতটুকুর দাম"><input className="input" value={f.unit ?? ''} maxLength={40} list="units" onChange={(e) => set({ unit: e.target.value })} /><datalist id="units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist></Field></div>
     <Field label="ধরন" hint={cats.find((c) => c.id === f.category_id)?.needs_review ? 'ওষুধ অ্যাডমিন দেখে অনুমোদন দেবে। প্রেসক্রিপশনের ওষুধ তোলা যাবে না।' : undefined}><select className="input" value={f.category_id} onChange={(e) => set({ category_id: Number(e.target.value) })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
     <Field label="খোঁজার শব্দ" hint="মানুষ আর কী কী লিখে খুঁজতে পারে"><input className="input" value={f.keywords ?? ''} maxLength={300} onChange={(e) => set({ keywords: e.target.value })} placeholder="miniket, চিকন চাল" /></Field>
     <Go busy={busy} className="btn-main w-full" disabled={!f.name?.trim() || !f.price}>{f.id ? 'সেভ করুন' : 'পণ্য যোগ করুন'}</Go>

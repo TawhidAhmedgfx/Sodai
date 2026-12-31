@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { sb, rows, rpc } from './api';
+import { isEn, ts } from '../lang';
 import { forgetDevice, isApp, keepAwake, paintBars } from './native';
 import { isAdminApp, isPc } from './what';
 import { say } from './voice';
@@ -11,7 +12,7 @@ interface Ctx {
   ready: boolean; error: string; me: Profile | null; shop: Shop | null; rider: Rider | null; settings: Settings; areas: Area[]; cats: Category[];
   notes: Note[]; unread: number; reload: () => Promise<void>; readAll: () => void; logout: () => Promise<void>; prefs: Prefs; setPrefs: (p: Partial<Prefs>) => void;
 }
-export interface Prefs { theme: 'auto' | 'light' | 'dark'; size: number; sound: boolean; /** null: on for shops and riders, off for customers */ voice: boolean | null; guide: boolean }
+export interface Prefs { theme: 'auto' | 'light' | 'dark'; size: number; sound: boolean; /** null: never touched, so on */ voice: boolean | null; guide: boolean }
 const C = createContext<Ctx>(null!);
 export const useApp = () => useContext(C);
 
@@ -36,11 +37,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mine, setMine] = useState<{ me: Profile | null; shop: Shop | null; rider: Rider | null; open: number } | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [error, setError] = useState('');
-  const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true, voice: null, guide: false }; } });
+  const [prefs, setP] = useState<Prefs>(() => { try { return { theme: 'auto', size: 16, sound: true, voice: null, guide: true, ...JSON.parse(localStorage.getItem('sodai-prefs') ?? '{}') }; } catch { return { theme: 'auto', size: 16, sound: true, voice: null, guide: true }; } });
   // The colours follow the account. Until it is loaded they stay as they were last time.
   const role = mine ? mine.me?.role ?? (isAdminApp ? 'admin' : 'customer') : document.documentElement.dataset.role ?? 'customer';
   const sound = useRef(true); sound.current = prefs.sound;
-  const voice = useRef(false); voice.current = prefs.voice ?? role !== 'customer';
+  const voice = useRef(false); voice.current = prefs.voice ?? true;
 
   useEffect(() => {
     localStorage.setItem('sodai-prefs', JSON.stringify(prefs));
@@ -75,7 +76,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         m = { me, shop, rider, open };
       }
       const of = new Map<number, number[]>(); for (const n of near) of.set(n.area_id, [...(of.get(n.area_id) ?? []), n.bazar_id]);
-      setBase({ settings: s, cats: c, areas: a.map((x) => ({ ...x, bazars: x.kind === 'bazar' ? [x.id, ...(of.get(x.id) ?? [])] : of.get(x.id) ?? [] })) }); setMine(m); setError('');
+      // The admin edits these names, so he always sees them as they are stored
+      const en = isEn && m.me?.role !== 'admin';
+      setBase({ settings: s, cats: en ? c.map((x) => ({ ...x, name: ts(x.name) })) : c, areas: a.map((x) => ({ ...x, ...(en && x.name_en && { name: x.name_en, aliases: [...x.aliases, x.name] }), bazars: x.kind === 'bazar' ? [x.id, ...(of.get(x.id) ?? [])] : of.get(x.id) ?? [] })) }); setMine(m); setError('');
     } catch (e) { setError((e as Error).message); }
   }, [uid]);
   useEffect(() => { setMine(null); load(); }, [load]);
@@ -88,10 +91,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!uid) return;
     let dead = false;
     const look = async () => {
-      const { data } = await sb.from('notifications').select().order('id', { ascending: false }).limit(50).eq('user_id', uid);
-      if (dead || !data) return;
-      const fresh = (data as Note[]).filter((n) => n.id > last.current && !n.read), first = last.current === 0;
-      setNotes(data as Note[]);
+      const { data: raw } = await sb.from('notifications').select().order('id', { ascending: false }).limit(50).eq('user_id', uid);
+      if (dead || !raw) return;
+      const data = (raw as Note[]).map((n) => ({ ...n, title: ts(n.title), body: ts(n.body) }));
+      const fresh = data.filter((n) => n.id > last.current && !n.read), first = last.current === 0;
+      setNotes(data);
       if (data[0]) last.current = data[0].id; else last.current ||= -1;
       if (fresh.some((n) => n.kind === 'chat')) rpc('got_messages').catch(() => {});
       if (!first && fresh.length) {
@@ -121,7 +125,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const awake = !!me && me.status !== 'banned' && (!!shop?.is_open || !!rider?.is_online || open > 0);
   useEffect(() => {
     if (mine && me) keepAwake(me.id, awake, me.role === 'rider' && (!!rider?.is_online || open > 0),
-      me.role === 'seller' ? 'দোকান খোলা। নতুন অর্ডার এলে জানাব' : me.role === 'rider' ? 'আপনি অনলাইন। ডাক এলে জানাব' : 'আপনার অর্ডারের খবর জানাব', prefs.voice ?? me.role !== 'customer');
+      me.role === 'seller' ? 'দোকান খোলা। নতুন অর্ডার এলে জানাব' : me.role === 'rider' ? 'আপনি অনলাইন। ডাক এলে জানাব' : 'আপনার অর্ডারের খবর জানাব', prefs.voice ?? true);
   }, [mine, awake, prefs.voice]);
   useEffect(() => {
     if (!isApp) return;

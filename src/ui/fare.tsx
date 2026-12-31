@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRightLeft, Check } from 'lucide-react';
+import { tx } from '../lang';
 import { rpc } from '../lib/api';
 import { useAct, useApp } from '../lib/app';
 import { bn, digits, tk } from '../lib/format';
@@ -31,7 +32,7 @@ export function Fare({ o, role }: { o: OrderFull; role: string }) {
   const both = <div className="grid grid-cols-2 gap-3 text-center">{([['দোকান', o.fare_by === 'seller' ? o.fare_ask! : [...o.offers].reverse().find((f) => f.side === 'seller')?.amount ?? o.fare], ['কাস্টমার', o.fare_by === 'customer' ? o.fare_ask! : [...o.offers].reverse().find((f) => f.side === 'customer')?.amount ?? o.fare]] as const).map(([t, n]) => <div key={t} className="rounded-xl bg-card px-3 py-2"><span className="text-muted">{t} বলছে</span><b className="block text-2xl">{tk(n)}</b></div>)}</div>;
   const answer = (yes: boolean, done: string) => act(() => rpc('answer_fare', { o: o.id, p_yes: yes }), done);
   return <section aria-label="ভাড়া ঠিক করা" className="space-y-3 rounded-2xl bg-warn-soft p-4"><div className="flex items-center justify-between gap-3"><h2 className="text-lg">{mine ? 'উত্তরের অপেক্ষা' : 'ভাড়া ঠিক করুন'}</h2><b className="text-xl tabular-nums">{late ? 'সময় শেষ' : mmss(s)}</b></div>
-    {both}{o.fare_reason && <p><b>কারণ:</b> {o.fare_reason}</p>}
+    {both}{o.fare_reason && <p><b>কারণ:</b> {tx(o.fare_reason)}</p>}
     {role === 'rider' ? (o.fare_by === 'customer' ? (o.fare_rider_ok ? <p className="flex items-center gap-2 font-semibold text-good"><Check />আপনি রাজি। দোকানের উত্তরের অপেক্ষা</p> : <Go busy={busy} className="btn-main w-full" onClick={() => answer(true, 'দোকানকে জানানো হয়েছে')}>{tk(o.fare_ask!)} ভাড়ায় আমি রাজি</Go>) : <p>কাস্টমার রাজি হলে ভাড়া {tk(o.fare_ask!)} হবে।</p>)
       : role === 'admin' ? null
       : mine ? <button disabled={busy} className="py-1 font-semibold text-brand-ink" onClick={() => answer(false, 'ভাড়া আগের মতোই')}>থাক, আগের ভাড়া {tk(o.fare)} ই ঠিক আছে</button>
@@ -46,7 +47,7 @@ export function Fare({ o, role }: { o: OrderFull; role: string }) {
 /** While accepting: leave the fare, or ask more for heavy goods or a rider's bonus */
 export function FarePick({ o, value, set }: { o: OrderFull; value: { fare: number; reason: string } | null; set: (v: { fare: number; reason: string } | null) => void }) {
   const { settings } = useApp(), [open, setOpen] = useState(false);
-  const picks = [...settings.fare_tiers.map((t) => ({ fare: o.fare + t.add, reason: t.name })), { fare: o.fare + 5, reason: 'রাইডারের বাড়তি' }, { fare: o.fare + 10, reason: 'রাইডারের বাড়তি ' }];
+  const picks = [...settings.fare_tiers.map((t) => ({ fare: o.fare + t.add, reason: tx(t.name) })), { fare: o.fare + 5, reason: 'রাইডারের বাড়তি' }, { fare: o.fare + 10, reason: 'রাইডারের বাড়তি ' }];
   const chip = (on: boolean, text: string, f: () => void) => <button key={text} type="button" aria-pressed={on} className={`btn btn-sm ${on ? 'btn-on' : 'btn-line'}`} onClick={f}>{text}</button>;
   return <div><p className="mb-2 font-semibold">রিকশা ভাড়া {tk(value?.fare ?? o.fare)}</p><div className="flex flex-wrap gap-2">{chip(!value, `ঠিক আছে, ${tk(o.fare)}`, () => set(null))}{picks.map((p) => chip(value?.reason === p.reason, `${p.reason.trim()} +${bn(p.fare - o.fare)}`, () => set(p)))}{chip(value?.reason === 'দোকান ঠিক করেছে', 'অন্য', () => setOpen(true))}</div>
     {value && <p className="mt-2 text-muted">কাস্টমার রাজি হলে তবেই এই ভাড়া হবে।</p>}

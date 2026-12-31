@@ -4,7 +4,7 @@ import { rpc } from '../../lib/api';
 import { useData } from '../../lib/app';
 import { bd, bn, statusText, tone } from '../../lib/format';
 import type { OrderStatus } from '../../lib/types';
-import { MapView, type Pin } from '../../ui/art';
+import { MapView, type Pin } from '../../ui/map';
 import { Failed, Head, Loading } from '../../ui/kit';
 
 interface Live { shops: { id: string; name: string; lat: number; lng: number; open: boolean }[]; riders: { id: string; name: string; lat: number; lng: number; jobs: number }[]; orders: { id: number; status: OrderStatus; shop: string; name: string; area: string; lat: number | null; lng: number | null; late: boolean }[] }

@@ -1,3 +1,4 @@
+import { tx } from '../../lang';
 import { useState } from 'react';
 import { Boxes, ClipboardList, History, Wallet } from 'lucide-react';
 import { rows, rpc, sb } from '../../lib/api';
@@ -26,7 +27,7 @@ export function Products() {
   const d = useData(() => { let x = sb.from('products').select('*, shops(name)').eq('status', tab); const t = q.replace(/[%\\]/g, ' ').trim().toLowerCase(); if (t) x = x.ilike('search_text', `%${t}%`); return rows<P[]>(x.order('id', { ascending: false }).limit(100)); }, [tab, q]);
   const set = (p: P, s: string, r?: string) => act(() => rpc('admin_set_product', { p_id: p.id, p_status: s, p_reason: r ?? null }), s === 'active' ? 'পণ্য চালু হয়েছে' : 'পণ্য বন্ধ হয়েছে');
   return <><Head title="পণ্য" /><input type="search" className="input mb-4" placeholder="পণ্য খুঁজুন" aria-label="পণ্য খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} /><Tabs value={tab} set={setTab} items={[['pending', 'দেখা বাকি'], ['active', 'চালু'], ['banned', 'বন্ধ করা']]} />
-    {d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !d.data ? <Loading /> : !d.data.length ? <Empty icon={<Boxes className="size-8" />} title="এখানে কোনো পণ্য নেই" /> : <div className="card divide-y divide-line">{d.data.map((p) => <div key={p.id} className="flex flex-wrap items-center gap-3 p-4"><Photo src={p.photo} alt={p.name} className="size-16 shrink-0" /><div className="min-w-0 flex-1"><b className="block">{p.name}</b><span className="text-muted">{tk(p.price)}, {p.unit}, {p.shops?.name}</span>{p.status_reason && <span className="block text-bad">{p.status_reason}</span>}</div>
+    {d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !d.data ? <Loading /> : !d.data.length ? <Empty icon={<Boxes className="size-8" />} title="এখানে কোনো পণ্য নেই" /> : <div className="card divide-y divide-line">{d.data.map((p) => <div key={p.id} className="flex flex-wrap items-center gap-3 p-4"><Photo src={p.photo} alt={p.name} className="size-16 shrink-0" /><div className="min-w-0 flex-1"><b className="block">{p.name}</b><span className="text-muted">{tk(p.price)}, {p.unit}, {p.shops?.name}</span>{p.status_reason && <span className="block text-bad">{tx(p.status_reason)}</span>}</div>
       <div className="flex gap-2">{p.status !== 'active' && <Go busy={busy} className="btn-main btn-sm" onClick={() => set(p, 'active')}>{p.status === 'pending' ? 'অনুমোদন' : 'আবার চালু'}</Go>}{p.status !== 'banned' && <Go busy={busy} className="btn-bad btn-sm" onClick={async () => { const w = await askReason('পণ্যটি বন্ধ করবেন?', ['নিষিদ্ধ পণ্য', 'প্রেসক্রিপশনের ওষুধ', 'ভুল ছবি বা নাম', 'নকল পণ্য'], 'বন্ধ করুন', p.name); if (w) set(p, 'banned', w); }}>বন্ধ করুন</Go>}</div></div>)}</div>}</>;
 }
 
@@ -44,5 +45,5 @@ const acts: Record<string, string> = { approve: 'অনুমোদন', unlock:
 export const actText = (a: string) => { const [k, n] = a.split(' '); return (acts[k] ?? k) + (n ? ' ' + bd(n) : ''); };
 export function Log() {
   const d = useData(() => rows<LogRow[]>(sb.from('moderation_log').select('*, profiles!moderation_log_user_id_fkey(name)').order('id', { ascending: false }).limit(200)), []);
-  return <><Head title="রেকর্ড" />{d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !d.data ? <Loading /> : !d.data.length ? <Empty icon={<History className="size-8" />} title="এখনো কিছু করা হয়নি" /> : <ul className="card divide-y divide-line">{d.data.map((l) => <li key={l.id} className="p-4"><b>{actText(l.action)}</b>{l.profiles && `, ${l.profiles.name}`}{l.reason && <span className="block">{l.reason}</span>}<span className="text-muted">{day(l.created_at)}</span></li>)}</ul>}</>;
+  return <><Head title="রেকর্ড" />{d.error && !d.data ? <Failed error={d.error} retry={d.reload} /> : !d.data ? <Loading /> : !d.data.length ? <Empty icon={<History className="size-8" />} title="এখনো কিছু করা হয়নি" /> : <ul className="card divide-y divide-line">{d.data.map((l) => <li key={l.id} className="p-4"><b>{actText(l.action)}</b>{l.profiles && `, ${l.profiles.name}`}{l.reason && <span className="block">{tx(l.reason)}</span>}<span className="text-muted">{day(l.created_at)}</span></li>)}</ul>}</>;
 }

@@ -16,3 +16,4 @@ supabase/.branches
 dist-*
 desktop/app
 desktop/out
+updates/

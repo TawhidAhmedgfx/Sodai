@@ -33,18 +33,20 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
  * Runs only while there is something to wait for: an open shop, an online rider or a running order.
- * Every 15 seconds it asks the server for news and, for a rider, sends the place. It works with the
+ * Every 15 seconds (5 while a rider has an order) it asks the server for news and, for a rider, sends the place. It works with the
  * screen off and without Google's push service. The server says when it may stop.
  */
 public class NewsService extends Service implements LocationListener {
     private static final String TAG = "SodaiNews";
     private static final int ID = 1;
-    private static final long EVERY = 15000;
+    private long every = 15000;
     private HandlerThread thread;
     private Handler work;
     private PowerManager.WakeLock lock;
@@ -95,12 +97,12 @@ public class NewsService extends Service implements LocationListener {
         if (action.equals("stop")) { saved().edit().clear().commit(); stopSelf(); return START_NOT_STICKY; }
         if (action.equals("start")) {
             SharedPreferences.Editor e = saved().edit();
-            for (String k : new String[] { "url", "key", "token", "text" }) e.putString(k, intent.getStringExtra(k));
+            for (String k : new String[] { "url", "key", "token", "text", "title", "lang", "words" }) e.putString(k, intent.getStringExtra(k));
             for (String k : new String[] { "location", "voice" }) e.putBoolean(k, intent.getBooleanExtra(k, false));
             e.commit();
         }
         boolean location = saved().getBoolean("location", false) && mayLocate();
-        Notification n = new NotificationCompat.Builder(this, "on").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669).setContentTitle("Sodai চালু আছে")
+        Notification n = new NotificationCompat.Builder(this, "on").setSmallIcon(R.drawable.ic_stat).setColor(0xFF059669).setContentTitle(saved().getString("title", "Sodai"))
             .setContentText(saved().getString("text", "")).setOngoing(true).setGroup("on").setContentIntent(tap(0)).build();
         try { show(n, location); }
         catch (Exception e) {
@@ -111,6 +113,7 @@ public class NewsService extends Service implements LocationListener {
         }
         if (!saved().contains("token")) { stopSelf(); return START_NOT_STICKY; }
         idle = 0;
+        Speaker.language(saved().getString("lang", "bn"));
         locate(location);
         work.removeCallbacksAndMessages(null);
         work.post(look);
@@ -127,7 +130,7 @@ public class NewsService extends Service implements LocationListener {
         m.removeUpdates(this);
         if (!on) { place = null; return; }
         for (String p : new String[] { LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }) {
-            try { if (m.getAllProviders().contains(p)) m.requestLocationUpdates(p, 10000, 8, this, thread.getLooper()); }
+            try { if (m.getAllProviders().contains(p)) m.requestLocationUpdates(p, Math.max(3000, every - 1000), every < 15000 ? 4 : 8, this, thread.getLooper()); }
             catch (SecurityException e) { Log.w(TAG, "location", e); }
         }
     }
@@ -144,7 +147,7 @@ public class NewsService extends Service implements LocationListener {
         @Override public void run() {
             lock.acquire(10 * 60000L);
             try { ask(); } catch (Exception e) { Log.w(TAG, "no answer: " + e.getMessage()); }
-            work.postDelayed(this, EVERY);
+            work.postDelayed(this, every);
         }
     };
 
@@ -166,7 +169,10 @@ public class NewsService extends Service implements LocationListener {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             try (InputStream in = c.getInputStream()) { byte[] b = new byte[4096]; for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n); }
             JSONObject r = new JSONObject(out.toString("UTF-8"));
+            long e = Math.max(4, r.optInt("every", 15)) * 1000L;
+            if (e != every) { every = e; if (s.getBoolean("location", false) && mayLocate()) locate(true); }
             JSONArray items = r.getJSONArray("items");
+            for (int i = 0; i < items.length(); i++) for (String k : new String[] { "title", "body" }) { JSONObject x = items.getJSONObject(i); x.put(k, words(s.getString("words", ""), x.optString(k))); }
             JSONObject top = null;
             for (int i = 0; i < items.length(); i++) { JSONObject x = items.getJSONObject(i); tell(x); if (top == null || loud(x)) top = x; }
             if (top != null && s.getBoolean("voice", false) && !onScreen() && !top.optString("kind").equals("chat")) speak(top);
@@ -175,11 +181,27 @@ public class NewsService extends Service implements LocationListener {
         } finally { c.disconnect(); }
     }
 
+    /** The server writes in Bangla. In English the page gives a list of [form, text] with it, see forService() in src/lang. */
+    private static String words(String list, String t) {
+        if (list == null || list.isEmpty() || t.isEmpty()) return t;
+        try {
+            JSONArray a = new JSONArray(list);
+            for (int i = 0; i < a.length(); i++) {
+                Matcher m = Pattern.compile(a.getJSONArray(i).getString(0), Pattern.DOTALL).matcher(t.trim());
+                if (!m.matches()) continue;
+                String o = a.getJSONArray(i).getString(1);
+                for (int g = 1; g <= m.groupCount(); g++) o = o.replace("{" + (g - 1) + "}", words(list, m.group(g)));
+                return o;
+            }
+        } catch (Exception e) { Log.w(TAG, "words", e); }
+        return t;
+    }
+
     private static boolean loud(JSONObject n) { String k = n.optString("kind"); return k.equals("new_order") || k.equals("offer"); }
     /** After the bell. Same rules as spoken() in src/lib/voice.ts: no order numbers, "20 taka" and not the sign. */
     private void speak(JSONObject n) {
         String k = n.optString("kind"), t = n.optString("title") + "। " + (k.equals("offer") || k.equals("queue") || k.equals("arrived") || k.equals("fare") ? n.optString("body") : "");
-        String say = t.replaceAll("#\\S+", "").replaceAll("\\([^)]*\\)", "").replaceAll("৳\\s*([\\d০-৯,]+)", "$1 টাকা").replaceAll("TrxID \\S+", "").replaceAll("\\s+", " ").trim();
+        String say = t.replaceAll("#\\S+", "").replaceAll("\\([^)]*\\)", "").replaceAll("৳\\s*([\\d০-৯,]+)", saved().getString("lang", "bn").equals("en") ? "$1 taka" : "$1 টাকা").replaceAll("TrxID \\S+", "").replaceAll("\\s+", " ").trim();
         work.postDelayed(() -> Speaker.say(this, say, (ok) -> { }), loud(n) ? 4000 : 1200);
     }
 

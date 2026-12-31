@@ -18,7 +18,7 @@ def wait(what, f, s=90):
 assert b'127.0.0.1:54321' in b''.join(open(p, 'rb').read() for p in __import__('glob').glob('dist/assets/index-*.js')), 'not a test build'
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')  # the emulator's own launcher sometimes hangs
 print(adb('reverse', 'tcp:54321', 'tcp:54321'))
-print(adb('install', '-r', 'android/app/build/outputs/apk/user/debug/app-user-debug.apk'))
+print(adb('install', '-r', 'updates/first.apk'))
 adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
 pid = wait('app starts', lambda: adb('shell', 'pidof', APP).strip()); time.sleep(15); shot('1-home')
@@ -37,12 +37,12 @@ def js(code):
         if r.get('id') == seq:
             if 'exceptionDetails' in r['result']: raise RuntimeError(str(r['result']['exceptionDetails'])[:500])
             return r['result']['result'].get('value')
-js("""window.T = {
+HELP = """window.T = {
   btn: (t) => [...document.querySelectorAll('button')].find((b) => !b.disabled && (b.getAttribute('aria-label') ?? b.innerText).includes(t)),
   click: (t) => { const b = T.btn(t); b?.click(); return !!b; },
   field: (t) => [...document.querySelectorAll('label')].find((l) => l.innerText.trim().startsWith(t))?.querySelector('input,select,textarea'),
   fill: (t, v) => { const e = T.field(t); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, v); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); },
-  has: (t) => document.body.innerText.includes(t) }; 1""")
+  has: (t) => document.body.innerText.includes(t) }; 1"""; js(HELP)
 click = lambda t: wait('press ' + t, lambda: js(f'T.click({json.dumps(t)})'), 40)
 fill = lambda t, v: (wait('field ' + t, lambda: js(f'!!T.field({json.dumps(t)})'), 20), js(f'T.fill({json.dumps(t)}, {json.dumps(v)})'))
 has = lambda t: wait('see ' + t, lambda: js(f'T.has({json.dumps(t)})'), 40)
@@ -86,6 +86,44 @@ if m:
         except Exception: return False  # the page is still starting
     wait('page answers', again, 60); wait('a tap opens the order', lambda: js('location.hash') == f'#/order/{o}', 40)
     time.sleep(4); shot('5-opened')
+# --- Updates inside the app (tests/make-updates.sh made the versions) ---
+import functools, hashlib, http.server, threading
+class Files(http.server.SimpleHTTPRequestHandler):
+    asked = []
+    def log_message(self, *a): Files.asked.append(self.path)
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8099), functools.partial(Files, directory='updates')).serve_forever, daemon=True).start()
+def release(code, version, bundle=None, **more):
+    row = {'app': 'main', 'code': code, 'version': version, 'notes': 'টেস্ট', 'url': 'http://127.0.0.1:8099/new.apk', 'shell': 8, 'bundle': bundle, **more}
+    q = lambda v: 'null' if v is None else "'" + (json.dumps(v) if isinstance(v, dict) else str(v)).replace("'", "''") + "'"
+    subprocess.run(['psql', '-q', 'postgresql://postgres:postgres@127.0.0.1:54322/postgres', '-v', 'ON_ERROR_STOP=1', '-c', f"delete from app_releases where app = 'main' and code = {code}; insert into app_releases ({', '.join(row)}) values ({', '.join(map(q, row.values()))})"], check=True)
+def attach():
+    for port in (54321, 8099): adb('reverse', f'tcp:{port}', f'tcp:{port}')
+    try: adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + page()); connect(); js(HELP); return True
+    except Exception: return False
+def body():
+    try: return js('document.body.innerText') or ''
+    except Exception: attach(); return ''
+def fresh(): adb('shell', 'am', 'force-stop', APP); adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity'); time.sleep(6); wait('app opens again', lambda: attach() and len(body()) > 40, 60)
+def version(v):
+    def f():
+        if 'মুখে বলে' not in body(): js("location.hash = '#/me'"); return False
+        return 'Sodai ' + v in body()
+    return f
+def update(): wait('update is offered', lambda: 'নতুন আপডেট এসেছে' in body(), 60); js(HELP); time.sleep(1); click('এখনই আপডেট করুন')
+good, broken = (json.load(open(f'updates/{n}.json')) for n in (801, 802))
+release(801, '2.8.1', {**good, 'list': good['list'].replace('"version":"2.8.1"', '"version":"2.8.7"')}); fresh(); shot('6-offered'); update()
+wait('a list that was changed is refused', lambda: 'আপডেট হয়নি' in body(), 60); shot('6b-refused'); assert not [f for f in Files.asked if '/f/' in f], 'files were fetched'
+release(801, '2.8.1', good); fresh(); update(); wait('update runs', lambda: 'নতুন ভার্সন' in body(), 20); shot('7-updating')
+time.sleep(5); wait('new pages open by themselves', lambda: attach() and '2.8.1' in js("[...document.scripts].length ? document.body.innerText + '' : ''") or version('2.8.1')(), 90); wait('version is 2.8.1', version('2.8.1'), 60); shot('8-updated')
+assert 'ফোন টেস্ট' in body(), 'logged out'; print('RESULT fetched', len([f for f in Files.asked if '/f/' in f]), 'of', len(json.loads(good['list'])['files']), 'files, still logged in', flush=True)
+time.sleep(2); fresh(); wait('still 2.8.1 after a restart', version('2.8.1'), 60)
+release(802, '2.8.2', broken); fresh(); update(); time.sleep(8); shot('9-broken'); time.sleep(20)
+wait('a version that does not open goes away', lambda: attach() and version('2.8.1')(), 90); fresh(); time.sleep(5); wait('back on 2.8.1 after a restart', version('2.8.1'), 60); assert 'নতুন আপডেট এসেছে' not in body(), 'the broken version is offered again'
+apk = open('updates/new.apk', 'rb').read(); adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow'); release(900, '2.9.0', None, shell=900, sha=hashlib.sha256(apk).hexdigest(), size=len(apk)); fresh(); update()
+def ask():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); return re.search(r'text="(?:Update|UPDATE|Install|INSTALL)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
+m = wait('Android asks to install', ask, 120); shot('10-install'); a = list(map(int, m.groups())); tap((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
+wait('new APK is installed', lambda: 'versionCode=900' in adb('shell', 'dumpsys', 'package', APP), 120); fresh(); wait('it opens as 2.9.0', version('2.9.0'), 60); assert 'ফোন টেস্ট' in body(), 'logged out'; shot('11-apk')
 log = adb('logcat', '-d'); open(f'{OUT}/log.txt', 'w').write(log)
 bad = [l for l in log.splitlines() if 'FATAL EXCEPTION' in l]
 if bad: raise SystemExit('CRASH ' + '\n'.join(bad[:5]))

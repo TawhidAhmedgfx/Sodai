@@ -1,3 +1,4 @@
+import { tx } from '../lang';
 import { useState } from 'react';
 import { BadgeCheck, Banknote, Copy, QrCode, Smartphone } from 'lucide-react';
 import { rows, rpc, sb, say } from '../lib/api';
@@ -36,7 +37,7 @@ export function PayCustomer({ o }: { o: OrderFull }) {
   if (p?.status === 'pending') return <p className="rounded-xl bg-warn-soft px-4 py-3"><b>দোকান টাকা মিলিয়ে দেখছে</b><span className="block">{payName[p.method!]}, TrxID {p.trx_id}</span></p>;
   if (o.fare_by) return <button disabled className="btn btn-line w-full">ভাড়া ঠিক হলে টাকা দিতে পারবেন</button>;
   if (!o.pay.length) return null;
-  return <div className="card p-4">{p?.status === 'rejected' && <p className="mb-3 rounded-xl bg-bad-soft px-4 py-3 text-bad"><b>টাকা মেলেনি।</b> {p.reason}</p>}
+  return <div className="card p-4">{p?.status === 'rejected' && <p className="mb-3 rounded-xl bg-bad-soft px-4 py-3 text-bad"><b>টাকা মেলেনি।</b> {tx(p.reason ?? '')}</p>}
     <div className="flex items-center gap-3"><Banknote className="size-7 shrink-0 text-good" /><p className="flex-1"><b className="block">হাতে পেয়ে নগদ {tk(total(o))}</b><span className="text-muted">কিছু করতে হবে না</span></p></div>
     <button data-guide="pay" className="btn btn-line mt-3 w-full" onClick={() => setOpen(true)}><Smartphone className="size-5" />এখনই অনলাইনে দিন</button>
     {open && <Sheet title={`${tk(total(o))} দিন`} onClose={() => setOpen(false)}><form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const ok = await act(async () => { if (!(await rpc<boolean>('submit_payment', { o: o.id, p_method: w.kind, p_sender: from, p_trx: trx }))) throw new Error('এই TrxID আগে ব্যবহার হয়েছে। মিলিয়ে আবার লিখুন'); return true; }, 'দোকানকে জানানো হয়েছে'); if (ok) setOpen(false); }}>

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { bnOf, ts } from '../lang';
 
 export const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 export const KEY = import.meta.env.VITE_SUPABASE_KEY as string; // the public key, safe to ship
@@ -8,13 +9,14 @@ const offline = 'ইন্টারনেট পাওয়া যাচ্ছ�
 const plain = 'কাজটি হয়নি। আবার চেষ্টা করুন';
 /** Database messages written for people have code P0001. Anything else gets a plain sentence. */
 export function say(e: { code?: string; message?: string } | null): string {
-  if (e?.code === 'P0001') return e.message!;
+  if (e?.code === 'P0001') return ts(e.message!);
   if (!navigator.onLine || /fetch|network|load failed/i.test(e?.message ?? '')) return offline;
   console.error(e);
   return plain;
 }
 
 export async function rpc<T = void>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (typeof args.p_reason === 'string') args = { ...args, p_reason: bnOf(args.p_reason) };
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(say(error));
   return data as T;
@@ -30,7 +32,7 @@ type Session = { access_token: string; refresh_token: string };
 export async function account<T = { session: Session }>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.functions.invoke('account', { body });
   if (error) throw new Error(navigator.onLine ? plain : offline);
-  if (data.error) throw new Error(data.error);
+  if (data.error) throw new Error(ts(data.error));
   return data as T;
 }
 export async function useSession_(s: Session) {

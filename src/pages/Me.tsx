@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronRight, KeyRound, LogOut, MapPin, Phone, QrCode, Store, UserRound } from 'lucide-react';
+import { Bell, ChevronRight, KeyRound, Languages, LogOut, MapPin, Phone, QrCode, Store, UserRound } from 'lucide-react';
 import { account, rows, rpc, sb, say, useSession_ } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { accText, accTone, bd, bdText, bn, day, digits, phoneOf, roleText } from '../lib/format';
@@ -12,6 +12,7 @@ import { hasVoice, say as speak } from '../lib/voice';
 import { Bg, isApp } from '../lib/native';
 import { UpdateCheck } from '../ui/update';
 import { PaySetup } from '../ui/pay';
+import { LangPick } from '../ui/easy';
 
 export function News() {
   const { notes, readAll } = useApp(), [fresh] = useState(() => new Set(notes.filter((n) => !n.read).map((n) => n.id)));
@@ -30,6 +31,7 @@ export function Me({ admin }: { admin?: boolean }) {
       {item(<Bell />, 'খবর', () => go('/news'))}      {item(<UserRound />, 'নাম, ঠিকানা ও নম্বর', () => setOpen('profile'))}{me.role === 'seller' && item(<Store />, 'দোকানের তথ্য', () => setOpen('shop'))}{me.role === 'seller' && item(<QrCode />, 'টাকা নেওয়ার নম্বর ও QR', () => setOpen('pay'))}{me.role === 'rider' && item(<MapPin />, 'কোন কোন বাজারে কাজ করি', () => setOpen('areas'))}{item(<KeyRound />, 'PIN বদলান', () => setOpen('pin'))}</div>}
     <h2 className="mb-2 text-lg">অ্যাপ সেটিংস</h2>
     <div className="card mb-5 divide-y divide-line">
+      <div className="p-4"><p className="mb-2 flex items-center gap-2 font-medium"><Languages className="size-5 text-brand-ink" />ভাষা / Language</p><LangPick /></div>
       <div className="p-4"><p className="mb-2 font-medium">থিম</p><div className="grid grid-cols-3 gap-2">{([['auto', 'ফোনের মতো'], ['light', 'আলো'], ['dark', 'অন্ধকার']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.theme === v} className={`btn btn-sm ${prefs.theme === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ theme: v })}>{t}</button>)}</div></div>
       <div className="p-4"><p className="mb-2 font-medium">লেখার সাইজ</p><div className="grid grid-cols-3 gap-2">{([[15, 'ছোট'], [16, 'মাঝারি'], [18, 'বড়']] as const).map(([v, t]) => <button key={v} aria-pressed={prefs.size === v} className={`btn btn-sm ${prefs.size === v ? 'btn-on' : 'btn-line'}`} onClick={() => setPrefs({ size: v })}>{t}</button>)}</div></div>
       <div className="flex items-center justify-between p-4"><span className="font-medium">খবর এলে শব্দ</span><Switch label="খবর এলে শব্দ" on={prefs.sound} set={(sound) => setPrefs({ sound })} /></div>
@@ -44,9 +46,9 @@ export function Me({ admin }: { admin?: boolean }) {
 }
 
 function VoiceGuide() {
-  const { me, prefs, setPrefs } = useApp(), on = prefs.voice ?? me!.role !== 'customer', can = useData(hasVoice, []).data;
+  const { me, prefs, setPrefs } = useApp(), on = prefs.voice ?? true, can = useData(hasVoice, []).data;
   const text = { customer: 'আপনার অর্ডার রাস্তায় আছে', seller: 'নতুন অর্ডার এসেছে', rider: 'ডেলিভারির ডাক এসেছে', admin: '' }[me!.role];
-  return <><div className="p-4"><div className="flex items-center justify-between gap-3"><span className="font-medium">বাংলায় বলে জানাবে</span><Switch label="বাংলায় বলে জানাবে" on={on} set={(voice) => setPrefs({ voice })} /></div>
+  return <><div className="p-4"><div className="flex items-center justify-between gap-3"><span className="font-medium">মুখে বলে জানাবে</span><Switch label="মুখে বলে জানাবে" on={on} set={(voice) => setPrefs({ voice })} /></div>
     {on && can === false && <p className="mt-2 rounded-xl bg-warn-soft px-4 py-3">এই ফোনে বাংলা কণ্ঠ নেই, তাই শুধু শব্দ হবে।{isApp && <button className="block min-h-11 font-semibold text-brand-ink" onClick={() => Bg.getVoice()}>বাংলা কণ্ঠ নামান</button>}</p>}
     {on && can && <button className="mt-1 min-h-11 font-semibold text-brand-ink" onClick={() => speak(text)}>শুনে দেখুন</button>}</div>
     <div className="p-4"><div className="flex items-center justify-between gap-3"><span className="font-medium">ধাপে ধাপে শেখাবে</span><Switch label="ধাপে ধাপে শেখাবে" on={prefs.guide} set={(guide) => { if (guide) restartGuide(); setPrefs({ guide }); }} /></div><p className="mt-1 text-muted">এরপর কোথায় চাপতে হবে, তীর দিয়ে দেখাবে।</p></div></>;

@@ -42,7 +42,7 @@
 .in-app { --st:0px; --sb:0px; }
 .safe-t { padding-top:var(--st); } .safe-b { padding-bottom:var(--sb); } .safe-m { margin-top:var(--st); }
 .no-bar { scrollbar-width:none; } .no-bar::-webkit-scrollbar { display:none; }
-.leaflet-container { font:inherit; z-index:0; } .dark .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); }
+.leaflet-container { font:inherit; z-index:0; } .dark .map-day .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); }
 .pin { display:grid; place-items:center; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 6px #0005; color:#fff; }
 @keyframes sheet { from { transform:translateY(24px); opacity:0; } } .sheet { animation:sheet .18s ease-out; }
 @keyframes ring { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 60%,transparent); } 60% { box-shadow:0 0 0 9px transparent; } } .ring-now { animation:ring 1.6s infinite; }
@@ -56,3 +56,13 @@
 @keyframes g-ring { 0%,100% { box-shadow:0 0 0 4px var(--brand-ink), 0 0 0 4px color-mix(in srgb,var(--brand) 55%,transparent); } 50% { box-shadow:0 0 0 4px var(--brand-ink), 0 0 0 14px transparent; } } .guide-ring { box-shadow:0 0 0 4px var(--brand-ink); animation:g-ring 1.4s infinite; }
 @keyframes g-up { 50% { transform:translateY(9px); } } @keyframes g-down { 50% { transform:translateY(-9px); } } .guide-up { animation:g-up .8s ease-in-out infinite; } .guide-down { animation:g-down .8s ease-in-out infinite; }
 @media (prefers-reduced-motion:reduce) { *,::before,::after { animation:none !important; transition:none !important; } }
+
+/* Map: the name of a place on the satellite picture, a rider who moves, and the whole-screen view */
+.map-name { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-weight:600; font-size:.8rem; color:#fff; text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000; }
+.pin svg { transition:transform .3s; }
+.pin-live::before { content:""; position:absolute; inset:-3px; border-radius:50%; background:#ea580c; z-index:-1; animation:live 1.8s ease-out infinite; }
+.live-dot { width:.6rem; height:.6rem; border-radius:50%; background:var(--good); animation:blink 1.8s ease-in-out infinite; flex-shrink:0; }
+@keyframes live { from { transform:scale(1); opacity:.7; } to { transform:scale(2.2); opacity:0; } }
+@keyframes blink { 50% { opacity:.35; } }
+.map-big { position:fixed !important; inset:0; z-index:45; height:100dvh !important; width:auto; border:0 !important; border-radius:0 !important; }
+@media (prefers-reduced-motion: reduce) { .pin-live::before, .live-dot { animation:none; } }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronRight, LayoutGrid, MapPin, PackageOpen, ReceiptText, RotateCcw, Search, ShoppingBasket, Smartphone, X } from 'lucide-react';
+import { unitText } from '../lang';
 import { rows, rpc, sb, say } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { clearCart, fillCart, otherShop, setQty, useCart } from '../lib/cart';
@@ -12,6 +13,7 @@ import { HomeBar, HomeBody } from '../ui/brand';
 import { useRelease } from '../ui/update';
 import { isWeb } from '../lib/what';
 import { payName } from '../ui/pay';
+import { LangChip, Listen, MicButton } from '../ui/easy';
 import { PinField, PlaceField, PlaceSheet } from '../ui/place';
 import { confirm, Empty, Failed, Field, Go, Head, Loading, Photo, Qty, Sheet, toast } from '../ui/kit';
 
@@ -31,11 +33,11 @@ function ProductCard({ p, showShop = true }: { p: Product; showShop?: boolean })
   return (
     <div className="card flex flex-col p-2.5">
       <button onClick={() => setBig(true)} className={`text-left ${off ? 'opacity-60' : ''}`}><Photo src={p.photo} alt={p.name} className="mb-2 aspect-square w-full" />
-        <b className="line-clamp-2 leading-snug">{p.name}</b><span className="block text-[.95rem] text-muted">{p.unit}</span></button>
+        <b className="line-clamp-2 leading-snug">{p.name}</b><span className="block text-[.95rem] text-muted">{unitText(p.unit)}</span></button>
       {showShop && <span className="truncate text-[.875rem] text-muted">{p.shop_name}</span>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2"><b className="text-lg">{tk(p.price)}</b>{buy}</div>
       {big && <Sheet title={p.name} onClose={() => setBig(false)}><Photo src={p.photo} alt={p.name} className="mb-3 aspect-square w-full" />
-        <div className="flex items-center justify-between"><span><b className="text-2xl">{tk(p.price)}</b> <span className="text-muted">{p.unit}</span></span>{buy}</div>
+        <div className="flex items-center justify-between"><span><b className="text-2xl">{tk(p.price)}</b> <span className="text-muted">{unitText(p.unit)}</span></span>{buy}</div>
         {showShop && <Link to={'/shop/' + p.shop_id} className="btn btn-line mt-4 w-full">{p.shop_name} এর সব পণ্য<ChevronRight className="size-5" /></Link>}</Sheet>}
     </div>
   );
@@ -58,8 +60,8 @@ export function Home() {
   return <>
     <HomeBar photo={me?.photo} name={me?.name ?? 'বাজার করুন ঘরে বসে'} sub={me ? <button onClick={() => setMove(true)} className="flex min-h-8 min-w-0 items-center gap-1 rounded-full bg-white px-3 text-[.95rem] font-semibold text-brand-btn"><MapPin className="size-4 shrink-0" /><span className="truncate">{area ?? 'এলাকা বাছুন'}</span><ChevronDown className="size-4 shrink-0" /></button>
       : <Link to="/login" className="flex min-h-8 items-center rounded-full bg-white px-4 text-[.95rem] font-semibold text-brand-btn">লগইন করুন</Link>}
-      below={<div className="relative mt-4"><Search className="absolute left-3.5 top-3.5 size-5 text-[#566273]" /><input type="search" aria-label="পণ্য খুঁজুন" value={q} onChange={(e) => { setQ(e.target.value); setLim(40); }} placeholder="চাল, dim, আলু..." className="h-12 w-full rounded-xl bg-white pl-11 pr-11 text-lg text-[#1e293b] outline-offset-0 [&::-webkit-search-cancel-button]:hidden" />
-        {q && <button aria-label="মুছুন" onClick={() => setQ('')} className="absolute right-1 top-1 grid size-10 place-items-center text-[#566273]"><X className="size-5" /></button>}</div>} />
+      below={<div className="relative mt-4"><Search className="absolute left-3.5 top-3.5 size-5 text-[#566273]" /><input type="search" aria-label="পণ্য খুঁজুন" value={q} onChange={(e) => { setQ(e.target.value); setLim(40); }} placeholder="চাল, dim, আলু..." className="h-12 w-full rounded-xl bg-white pl-11 pr-12 text-lg text-[#1e293b] outline-offset-0 [&::-webkit-search-cancel-button]:hidden" />
+        {q && <button aria-label="মুছুন" onClick={() => setQ('')} className="absolute right-1 top-1 grid size-10 place-items-center text-[#566273]"><X className="size-5" /></button>}{!q && <MicButton prompt="কী কিনবেন বলুন" onText={(t) => { setQ(t.replace(/[।.?!]+$/, '')); setLim(40); }} className="!absolute right-0.5 top-0.5 !text-[#047857]" />}</div>}>{!me && <LangChip className="bg-white/20 text-white" />}</HomeBar>
     <HomeBody>
     {settings.notice && <p className="mb-4 rounded-xl bg-warn-soft px-4 py-3 font-medium">{settings.notice}</p>}
     {!settings.app_open && <p className="mb-4 rounded-xl bg-bad-soft px-4 py-3 font-medium text-bad">এখন অর্ডার নেওয়া বন্ধ আছে। পণ্য দেখতে পারেন।</p>}
@@ -108,9 +110,9 @@ export function CartPage() {
     const id = await rpc<number>('place_order', { p_shop: cart.shop, p_items: cart.items.map((i) => ({ id: i.p.id, qty: i.qty })), p_area: area, p_address: address, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_note: note || null, p_expect: total + fare.data! });
     clearCart(); go('/order/' + id, { replace: true });
   });
-  return <><Head title="ঝুড়ি"><button className="btn-sm btn text-bad" onClick={async () => { if (await confirm('ঝুড়ি খালি করবেন?', '', 'খালি করুন', true)) clearCart(); }}>খালি করুন</button></Head>
+  return <><Head title="ঝুড়ি">{fare.data != null && <Listen className="!size-11" text={`মোট ${tk(total + fare.data)}। ভাড়া ${tk(fare.data)}। ঠিকানা দেখে নিচে "অর্ডার করুন" চাপুন। টাকা পরে দেবেন।`} />}<button className="btn-sm btn text-bad" onClick={async () => { if (await confirm('ঝুড়ি খালি করবেন?', '', 'খালি করুন', true)) clearCart(); }}>খালি করুন</button></Head>
     <Link to={'/shop/' + cart.shop} className="mb-2 flex items-center font-semibold text-brand-ink">{cart.shop_name}<ChevronRight className="size-5" /></Link>
-    <div className="card mb-5 divide-y divide-line">{cart.items.map(({ p, qty }) => <div key={p.id} className="flex items-center gap-3 p-3"><Photo src={p.photo} alt={p.name} className="size-14 shrink-0" /><div className="min-w-0 flex-1"><b className="block truncate">{p.name}</b><span className="text-muted">{tk(p.price)}, {p.unit}</span>{!p.in_stock && <span className="block font-semibold text-bad">এখন নেই, বাদ দিন</span>}</div><Qty small qty={qty} set={(n) => setQty(p, n)} /></div>)}</div>
+    <div className="card mb-5 divide-y divide-line">{cart.items.map(({ p, qty }) => <div key={p.id} className="flex items-center gap-3 p-3"><Photo src={p.photo} alt={p.name} className="size-14 shrink-0" /><div className="min-w-0 flex-1"><b className="block truncate">{p.name}</b><span className="text-muted">{tk(p.price)}, {unitText(p.unit)}</span>{!p.in_stock && <span className="block font-semibold text-bad">এখন নেই, বাদ দিন</span>}</div><Qty small qty={qty} set={(n) => setQty(p, n)} /></div>)}</div>
     {!me ? <div className="card p-5 text-center"><h2 className="text-lg">অর্ডার করতে অ্যাকাউন্ট লাগবে</h2><p className="mb-4 text-muted">নাম, নম্বর আর ঠিকানা দিলেই হবে।</p><Link to="/join/customer" className="btn btn-main w-full">অ্যাকাউন্ট খুলুন</Link><Link to="/login" className="btn btn-line mt-3 w-full">লগইন করুন</Link></div> : <>
       <h2 className="mb-2 text-lg">কোথায় পৌঁছাবে</h2>
       <div className="card mb-5 space-y-4 p-4">

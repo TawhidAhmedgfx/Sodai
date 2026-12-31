@@ -87,6 +87,7 @@ jobs:
           npx --yes supabase start -x studio,imgproxy,vector,logflare,mailpit,supavisor,postgres-meta | grep -iE "started|error" || true
           bash tools/test-api.sh 1
           bash tools/build-android.sh user debug test
+          bash tests/make-updates.sh
       - uses: reactivecircus/android-emulator-runner@v2
         if: contains(github.event.head_commit.message, '[phone]')
         with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, script: python3 tests/phone.py }

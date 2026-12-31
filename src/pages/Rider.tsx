@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bike, ChevronDown, ChevronRight, House, ReceiptText, Store } from 'lucide-react';
+import { unitText } from '../lang';
 import { rows, rpc, sb } from '../lib/api';
 import { useAct, useApp, useData } from '../lib/app';
 import { ago, bd, bn, clock, day, kmText, statusText, tk } from '../lib/format';
@@ -9,6 +10,7 @@ import { Bg, getPos, isApp } from '../lib/native';
 import type { Order, QueueRow } from '../lib/types';
 import { confirm, Empty, Failed, Go, Head, Loading, Photo, Sheet, Switch, toast } from '../ui/kit';
 import { HomeBar, HomeBody } from '../ui/brand';
+import { Listen } from '../ui/easy';
 import { Gate, OpenChip } from './Seller';
 
 type Work = Order & { shops: { lat: number | null; lng: number | null; address: string | null } | null };
@@ -20,8 +22,10 @@ export function RiderHome() {
   const sent = useRef(0);
   useEffect(() => {
     if (isApp || !on || !ok || !navigator.geolocation) return;
-    const w = navigator.geolocation.watchPosition((p) => { if (Date.now() - sent.current < 15000) return; sent.current = Date.now(); rpc('set_online', { p_on: true, p_lat: p.coords.latitude, p_lng: p.coords.longitude }).catch(() => {}); }, () => {}, { enableHighAccuracy: true });
-    const t = setInterval(() => rpc('set_online', { p_on: true }).catch(() => {}), 60000);
+    let at: { p_lat: number; p_lng: number } | null = null, last = '';
+    const send = () => { const now = JSON.stringify(at); if (now === last && Date.now() - sent.current < 20000) return; last = now; sent.current = Date.now(); rpc('set_online', { p_on: true, ...at }).catch(() => {}); };
+    const w = navigator.geolocation.watchPosition((p) => { const first = !at; at = { p_lat: p.coords.latitude, p_lng: p.coords.longitude }; if (first) send(); }, () => {}, { enableHighAccuracy: true });
+    const t = setInterval(send, 5000);
     return () => { navigator.geolocation.clearWatch(w); clearInterval(t); };
   }, [on, ok]);
   const flip = (v: boolean) => act(async () => {
@@ -63,7 +67,7 @@ function Queue({ rows }: { rows: QueueRow[] }) {
   const now = rows.find((q) => q.id === see);
   if (!rows.length) return <Empty icon={<Bike className="size-8" />} title="এখন কোনো অর্ডার নেই">নতুন কাজ এলে শব্দ হবে।</Empty>;
   return <>
-    {!!calls.length && <section className="mb-6 space-y-4"><h2 className="text-lg">আপনাকে ডাকছে</h2>{calls.map((q) => <div key={q.id} className="card ring-now overflow-hidden"><div className="flex items-center justify-between bg-brand-btn px-4 py-2.5 text-white"><b className="text-2xl">ভাড়া {tk(q.fare)}</b>{q.direct && <b>শুধু আপনাকে ডেকেছে</b>}</div>
+    {!!calls.length && <section className="mb-6 space-y-4"><h2 className="text-lg">আপনাকে ডাকছে</h2>{calls.map((q) => <div key={q.id} className="card ring-now overflow-hidden"><div className="flex items-center justify-between bg-brand-btn px-4 py-2.5 text-white"><b className="text-2xl">ভাড়া {tk(q.fare)}</b>{q.direct && <b className="flex-1 text-right">শুধু আপনাকে ডেকেছে</b>}<Listen className="-my-1 ml-3 !size-11" text={`${q.shop_name} থেকে ${q.area_name} যেতে হবে। ভাড়া ${tk(q.fare)}। গেলে "আমি যাব" চাপুন।`} /></div>
       <div className="space-y-2 p-4">{where(q)}<button className="py-1 text-left font-semibold text-brand-ink" onClick={() => setSee(q.id)}>{bn(q.items.length)} ধরনের পণ্য, সব দেখুন</button>
         <div className="grid grid-cols-[1fr_2fr] gap-3"><Go busy={busy} className="btn-line" onClick={() => act(() => rpc('answer_offer', { o: q.id, p_yes: false }))}>না</Go><Take q={q} /></div></div></div>)}</section>}
     {!!rest.length && <section>
@@ -76,7 +80,7 @@ function Queue({ rows }: { rows: QueueRow[] }) {
     {now && <Sheet title={`অর্ডার #${bd(now.id)}`} onClose={() => setSee(null)}><div className="space-y-4">
       <div className="flex items-center justify-between rounded-2xl bg-brand-soft px-4 py-3"><span>আপনার ভাড়া<span className="block text-muted">{now.packed ? 'পণ্য রেডি' : 'দোকানে প্যাকিং চলছে'}</span></span><b className="text-3xl">{tk(now.fare)}</b></div>
       <div className="space-y-2">{where(now)}</div>
-      <ul className="divide-y divide-line rounded-xl border border-line px-4">{now.items.map((i, k) => <li key={k} className="flex justify-between py-2"><span>{i.name}</span><span className="text-muted">{i.unit} × {bn(i.qty)}</span></li>)}</ul>
+      <ul className="divide-y divide-line rounded-xl border border-line px-4">{now.items.map((i, k) => <li key={k} className="flex justify-between py-2"><span>{i.name}</span><span className="text-muted">{unitText(i.unit)} × {bn(i.qty)}</span></li>)}</ul>
       {now.deliver_by && !now.taken && <p className="text-muted">{clock(now.deliver_by)} এর মধ্যে পৌঁছাতে হবে। কাস্টমারের কাছ থেকে নেবেন {tk(now.items_total + now.fare)}।</p>}
       <Take q={now} /></div></Sheet>}
   </>;

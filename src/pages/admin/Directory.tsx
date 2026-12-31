@@ -1,3 +1,4 @@
+import { isEn } from '../../lang';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, FileSpreadsheet, LayoutList, MapPin, Table2, UsersRound, X } from 'lucide-react';
 import { rpc } from '../../lib/api';
@@ -16,7 +17,7 @@ export interface Person {
 }
 interface Page { total: number; money: number; done: number; rows: Person[] }
 type Col = { id: string; t: string; sort?: string; right?: boolean; v: (p: Person) => React.ReactNode; x: (p: Person) => Cell };
-const date = (t: string) => new Date(t).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }), iso = (t: string) => new Date(+new Date(t) + 6 * 3600e3).toISOString().slice(0, 10);
+const date = (t: string) => new Date(t).toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }), iso = (t: string) => new Date(+new Date(t) + 6 * 3600e3).toISOString().slice(0, 10);
 const state: Col = { id: 'status', t: 'অবস্থা', sort: 'status', v: (p) => <span className={`chip ${accTone[p.status]}`}>{accText[p.status]}</span>, x: (p) => accText[p.status] };
 const phone: Col = { id: 'phone', t: 'ফোন', sort: 'phone', v: (p) => <span className="select-all whitespace-nowrap">{bd(p.phone)}</span>, x: (p) => p.phone };
 const joined: Col = { id: 'joined', t: 'যোগ দিয়েছে', sort: 'created_at', v: (p) => <span className="whitespace-nowrap">{date(p.created_at)}</span>, x: (p) => iso(p.created_at) };

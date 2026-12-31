@@ -81,6 +81,11 @@ await fails('other rider cannot tick', rpc(lost, 'tick_handover', { o }));
 await fails('code before handover', rpc(won, 'complete_delivery', { o, p_code: code }));
 await rpc(won, 'tick_handover', { o }); assert.equal((await rpc(seller, 'get_order', { o })).status, 'assigned'); assert.ok((await rpc(seller, 'get_order', { o })).arrived_at);
 await rpc(seller, 'tick_handover', { o }); const g = await rpc(cust, 'get_order', { o }); assert.equal(g.status, 'picked'); assert.ok(g.rider.phone && g.rider.lat); ok('rider arrived, shop handed over, customer sees rider');
+// following the rider: only the people of this order, one message when he is near, faster reports while he works
+{ const tr = await rpc(cust, 'track', { o }); assert.ok(tr.lat && tr.age < 60); assert.equal(await rpc(won === rider ? rider2 : rider, 'track', { o }), null); assert.ok((await pub.rpc('track', { o })).error);
+  if (g.lat != null) { const nb = async () => (await cust.from('notifications').select().eq('order_id', o).eq('title', 'রাইডার কাছে এসে গেছে')).data.length;
+    await rpc(won, 'set_online', { p_on: true, p_lat: g.lat + 0.01, p_lng: g.lng }); assert.equal(await nb(), 0); for (const d of [0.002, 0.001]) await rpc(won, 'set_online', { p_on: true, p_lat: g.lat + d, p_lng: g.lng }); assert.equal(await nb(), 1); ok('customer hears once that the rider is near'); }
+  await rpc(won, 'register_device', { p_token: 'f'.repeat(48) }); assert.equal((await rpc(pub, 'device_poll', { p_token: 'f'.repeat(48) })).every, 5); ok('rider can be followed'); }
 assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code === '0000' ? '0001' : '0000' }), false);
 assert.equal(await rpc(won, 'complete_delivery', { o, p_code: code }), true); await rpc(seller, 'confirm_cash', { o });
 assert.equal((await seller.from('wallets').select().single()).data.balance, -3); ok('delivered, commission 3');

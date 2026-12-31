@@ -11,7 +11,7 @@ export interface Settings {
   app_open: boolean; notice: string; fare_base: number; fare_per_km: number; fare_min: number; accept_minutes: number; delivery_minutes: number;
   commission: { upto: number | null; fee: number }[]; wallet_floor: number; wallet_enabled: boolean; warn_limit: number; bkash_number: string; support_phone: string;
   banned_words: string[]; apk_version: number; apk_url: string;
-  evening_from: number; evening_to: number; evening_add: number; fare_tiers: { name: string; add: number }[]; rider_max: number;
+  evening_from: number; evening_to: number; evening_add: number; fare_tiers: { name: string; add: number }[]; rider_max: number; google_key: string;
 }
 export interface Profile {
   id: string; role: Role; name: string; phone: string; phone2: string | null; father_name: string | null; local_name: string | null;
@@ -48,7 +48,8 @@ export interface OrderFull extends Order {
   shop: { name: string; photo: string | null; address: string | null; area: string; lat: number | null; lng: number | null; phone: string; category_id: number };
   rider: { name: string; photo: string | null; phone: string; vehicle: string; lat?: number | null; lng?: number | null; seen_at?: string | null } | null;
 }
-export interface Release { app: 'main' | 'admin' | 'pc'; code: number; version: string; notes: string; url: string; required: boolean; created_at: string }
+export interface Release { app: 'main' | 'admin' | 'pc'; code: number; version: string; notes: string; url: string; required: boolean; created_at: string;
+  /** the oldest APK that can show these pages, and the signed list of files */ shell: number | null; bundle: { list: string; sign: string; base: string } | null; sha: string | null; size: number | null }
 export interface Note { id: number; title: string; body: string; kind: string; order_id: number | null; read: boolean; created_at: string }
 export interface NearRider { id: string; name: string; photo: string | null; vehicle: string; km: number | null }
 /** One row of the rider's live list */

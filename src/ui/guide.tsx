@@ -25,7 +25,7 @@ export const restartGuide = () => localStorage.removeItem(KEY);
 
 export function Guide() {
   const { me, prefs, setPrefs } = useApp(), [at, setAt] = useState<{ id: string; text: string; r: DOMRect } | null>(null), done = useRef(read()), said = useRef('');
-  const list = me && steps[me.role], on = prefs.guide && !!list && me?.status === 'active', voice = useRef(false); voice.current = prefs.voice ?? me?.role !== 'customer';
+  const list = me && steps[me.role], on = prefs.guide && !!list && me?.status === 'active', voice = useRef(false); voice.current = prefs.voice ?? true;
   useEffect(() => {
     if (!on) { setAt(null); return; }
     done.current = read();

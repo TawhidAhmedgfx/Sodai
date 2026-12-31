@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import androidx.activity.result.ActivityResult;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -16,6 +18,7 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -49,7 +52,8 @@ public class BackgroundPlugin extends Plugin {
         if (!(url.startsWith("https://") || BuildConfig.DEBUG) || token.isEmpty()) { call.reject("bad settings"); return; }
         // The service lives in another process, so everything it needs travels in the intent
         Intent i = new Intent(getContext(), NewsService.class).setAction("start").putExtra("url", url).putExtra("key", key).putExtra("token", token)
-            .putExtra("location", call.getBoolean("location", false)).putExtra("text", call.getString("text", "")).putExtra("voice", call.getBoolean("voice", false));
+            .putExtra("location", call.getBoolean("location", false)).putExtra("text", call.getString("text", "")).putExtra("voice", call.getBoolean("voice", false))
+            .putExtra("title", call.getString("title", "Sodai")).putExtra("lang", call.getString("lang", "bn")).putExtra("words", call.getString("words", ""));
         try {
             ContextCompat.startForegroundService(getContext(), i);
             call.resolve();
@@ -104,6 +108,18 @@ public class BackgroundPlugin extends Plugin {
         } catch (IllegalArgumentException e) { call.reject("bad colour"); }
     }
 
+    @PluginMethod public void language(PluginCall call) { Speaker.language(call.getString("lang", "bn")); call.resolve(); }
+    /** Google's own listening window. text is empty when nothing was understood or the phone has no such window. */
+    @PluginMethod public void listen(PluginCall call) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.getString("lang", "bn-BD")).putExtra(RecognizerIntent.EXTRA_PROMPT, call.getString("prompt", ""));
+        try { startActivityForResult(call, i, "heard"); } catch (Exception e) { call.reject("no listening"); }
+    }
+    @ActivityCallback private void heard(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        java.util.ArrayList<String> t = r.getData() == null ? null : r.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        JSObject o = new JSObject(); o.put("text", t == null || t.isEmpty() ? "" : t.get(0)); call.resolve(o);
+    }
     private void reply(PluginCall call, boolean ok) { JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o); }
     @PluginMethod public void canSpeak(PluginCall call) { Speaker.ready(getContext(), (ok) -> reply(call, ok)); }
     @PluginMethod public void speak(PluginCall call) { Speaker.say(getContext(), call.getString("text", ""), (ok) -> reply(call, ok)); }

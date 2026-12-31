@@ -46,3 +46,16 @@ export function plan(jobs: Job[], at: LL | null, first?: number | null): Stop[] 
   }
   return out;
 }
+
+/** Where a point is on a road: how far beside it (metres), how much is left (km), and the rest of the line from there */
+export function along(line: [number, number][], p: LL): { off: number; left: number; rest: [number, number][] } {
+  const kx = Math.cos(p.lat * Math.PI / 180) * 111.32, ky = 110.57; let best = { off: Infinity, i: 0, at: line[0] };
+  for (let i = 0; i < line.length - 1; i++) {
+    const ax = (line[i][1] - p.lng) * kx, ay = (line[i][0] - p.lat) * ky, bx = (line[i + 1][1] - p.lng) * kx, by = (line[i + 1][0] - p.lat) * ky, dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), off = Math.hypot(ax + t * dx, ay + t * dy) * 1000;
+    if (off < best.off) best = { off, i, at: [line[i][0] + t * (line[i + 1][0] - line[i][0]), line[i][1] + t * (line[i + 1][1] - line[i][1])] };
+  }
+  const rest = [best.at, ...line.slice(best.i + 1)]; let left = 0;
+  for (let i = 0; i < rest.length - 1; i++) left += airKm({ lat: rest[i][0], lng: rest[i][1] }, { lat: rest[i + 1][0], lng: rest[i + 1][1] });
+  return { off: best.off, left, rest };
+}

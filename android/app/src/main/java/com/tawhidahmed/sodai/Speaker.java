@@ -6,13 +6,16 @@ import android.speech.tts.TextToSpeech;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-/** The phone's own Bangla voice. Used by the app on screen and by NewsService in the background. */
+/** The phone's own voice, in the language of the app. Used by the app on screen and by NewsService in the background. */
 final class Speaker {
     private static TextToSpeech tts;
-    private static int state = 0; // 0 new, 1 starting, 2 speaks Bangla, 3 cannot
+    private static int state = 0; // 0 new, 1 starting, 2 speaks, 3 cannot
     private static final java.util.ArrayList<Consumer<Boolean>> waiting = new java.util.ArrayList<>();
 
-    /** Calls back with true once Bangla can be spoken */
+    private static String lang = "bn";
+    static synchronized void language(String l) { if (l.equals(lang)) return; lang = l; if (tts != null && state != 1) { tts.shutdown(); tts = null; state = 0; } }
+
+    /** Calls back with true once the language can be spoken */
     static synchronized void ready(Context c, Consumer<Boolean> then) {
         if (state == 2 || state == 3) { then.accept(state == 2); return; }
         waiting.add(then);
@@ -23,7 +26,7 @@ final class Speaker {
     private static synchronized void done(boolean ok) {
         if (ok) {
             ok = false;
-            for (Locale l : new Locale[] { new Locale("bn", "BD"), new Locale("bn", "IN") }) {
+            for (Locale l : lang.equals("en") ? new Locale[] { new Locale("en", "IN"), Locale.US } : new Locale[] { new Locale("bn", "BD"), new Locale("bn", "IN") }) {
                 if (tts.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE) { ok = true; break; }
             }
             tts.setSpeechRate(0.95f);

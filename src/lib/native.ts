@@ -1,18 +1,22 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { rpc, URL_, KEY } from './api';
+import { forService, lang } from '../lang';
 
 /** Our own Android service (android/.../BackgroundPlugin.java): news and rider location with the screen off */
 interface Background {
-  start(o: { url: string; key: string; token: string; location: boolean; text: string; voice: boolean }): Promise<void>;
+  start(o: { url: string; key: string; token: string; location: boolean; text: string; voice: boolean; title: string; lang: string; words: string }): Promise<void>;
   stop(): Promise<void>;
   info(): Promise<{ deviceId: string; versionCode: number; batteryFree: boolean; notifications: boolean }>;
   askNotifications(): Promise<{ granted: boolean }>;
   askBattery(): Promise<void>;
-  /** ok: false when the phone has no Bangla voice */
+  /** ok: false when the phone has no voice for the language */
   speak(o: { text: string }): Promise<{ ok: boolean }>;
   canSpeak(): Promise<{ ok: boolean }>;
   hush(): Promise<void>;
+  language(o: { lang: string }): Promise<void>;
+  /** Google's listening window. Empty when nothing was understood, an error when the phone has none. */
+  listen(o: { lang: string; prompt: string }): Promise<{ text: string }>;
   saveFile(o: { name: string; mime: string; data: string }): Promise<{ where: string }>;
   getVoice(): Promise<void>;
   setBars(o: { top: string; bottom: string; lightTop: boolean; lightBottom: boolean }): Promise<void>;
@@ -21,7 +25,7 @@ interface Background {
 export const Bg = registerPlugin<Background>('SodaiBackground');
 export const isApp = Capacitor.isNativePlatform();
 
-if (isApp) document.documentElement.classList.add('in-app');
+if (isApp) { document.documentElement.classList.add('in-app'); Bg.language({ lang }).catch(() => {}); }
 /** Gives the strips behind the status bar and the gesture bar the colour of what is next to them */
 export function paintBars() {
   if (!isApp) return;
@@ -62,7 +66,7 @@ export async function keepAwake(uid: string, on: boolean, location: boolean, tex
     if (!on) return await Bg.stop();
     await Bg.askNotifications();
     await rpc('register_device', { p_token: pushToken() });
-    await Bg.start({ url: URL_, key: KEY, token: pushToken(), location, text, voice });
+    await Bg.start({ url: URL_, key: KEY, token: pushToken(), location, text, voice, title: 'Sodai চালু আছে', lang, words: forService() });
   } catch (e) { running = ''; console.error(e); }
 }
 export async function forgetDevice() {
