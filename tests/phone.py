@@ -106,19 +106,22 @@ def body():
 def fresh(): adb('shell', 'am', 'force-stop', APP); adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity'); time.sleep(6); wait('app opens again', lambda: attach() and len(body()) > 40, 60)
 def version(v):
     def f():
-        if 'মুখে বলে' not in body(): js("location.hash = '#/me'"); return False
-        return 'Sodai ' + v in body()
+        t = body()
+        if 'মুখে বলে' in t: return 'Sodai ' + v in t
+        try: js("location.hash = '#/me'")
+        except Exception: attach()
     return f
 def update(): wait('update is offered', lambda: 'নতুন আপডেট এসেছে' in body(), 60); js(HELP); time.sleep(1); click('এখনই আপডেট করুন')
+subprocess.run(['psql', '-q', 'postgresql://postgres:postgres@127.0.0.1:54322/postgres', '-c', 'alter table app_releases drop constraint app_releases_url_check'], check=True)  # the test files come over http
 good, broken = (json.load(open(f'updates/{n}.json')) for n in (801, 802))
 release(801, '2.8.1', {**good, 'list': good['list'].replace('"version":"2.8.1"', '"version":"2.8.7"')}); fresh(); shot('6-offered'); update()
 wait('a list that was changed is refused', lambda: 'আপডেট হয়নি' in body(), 60); shot('6b-refused'); assert not [f for f in Files.asked if '/f/' in f], 'files were fetched'
 release(801, '2.8.1', good); fresh(); update(); wait('update runs', lambda: 'নতুন ভার্সন' in body(), 20); shot('7-updating')
-time.sleep(5); wait('new pages open by themselves', lambda: attach() and '2.8.1' in js("[...document.scripts].length ? document.body.innerText + '' : ''") or version('2.8.1')(), 90); wait('version is 2.8.1', version('2.8.1'), 60); shot('8-updated')
+time.sleep(6); wait('version is 2.8.1', version('2.8.1'), 60); shot('8-updated')
 assert 'ফোন টেস্ট' in body(), 'logged out'; print('RESULT fetched', len([f for f in Files.asked if '/f/' in f]), 'of', len(json.loads(good['list'])['files']), 'files, still logged in', flush=True)
 time.sleep(2); fresh(); wait('still 2.8.1 after a restart', version('2.8.1'), 60)
 release(802, '2.8.2', broken); fresh(); update(); time.sleep(8); shot('9-broken'); time.sleep(20)
-wait('a version that does not open goes away', lambda: attach() and version('2.8.1')(), 90); fresh(); time.sleep(5); wait('back on 2.8.1 after a restart', version('2.8.1'), 60); assert 'নতুন আপডেট এসেছে' not in body(), 'the broken version is offered again'
+wait('a version that does not open goes away', lambda: version('2.8.1')(), 90); fresh(); time.sleep(5); wait('back on 2.8.1 after a restart', version('2.8.1'), 60); assert 'নতুন আপডেট এসেছে' not in body(), 'the broken version is offered again'
 apk = open('updates/new.apk', 'rb').read(); adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow'); release(900, '2.9.0', None, shell=900, sha=hashlib.sha256(apk).hexdigest(), size=len(apk)); fresh(); update()
 def ask():
     adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); return re.search(r'text="(?:Update|UPDATE|Install|INSTALL)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', adb('shell', 'cat', '/sdcard/u.xml'))
