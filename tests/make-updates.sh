@@ -1,7 +1,7 @@
 #!/bin/bash
 # For tests/phone.py: a newer version of the pages, one that does not open, and a newer APK, signed with the debug key of this machine
 set -e
-D=~/.android/debug.keystore; [ -f android/app/build/outputs/apk/user/debug/app-user-debug.apk ]
+D=$(ls ${ANDROID_USER_HOME:-/none}/debug.keystore ~/.android/debug.keystore ~/.config/.android/debug.keystore 2>/dev/null | head -1); [ -n "$D" ]
 keytool -importkeystore -srckeystore $D -srcstorepass android -srcalias androiddebugkey -destkeystore /tmp/d.p12 -deststoretype PKCS12 -deststorepass android -noprompt 2>/dev/null
 openssl pkcs12 -in /tmp/d.p12 -passin pass:android -nodes -nocerts 2>/dev/null | openssl pkey -out /tmp/debug.pem
 rm -rf updates; mkdir -p updates; cp package.json /tmp/package.json; trap 'cp /tmp/package.json package.json' EXIT
